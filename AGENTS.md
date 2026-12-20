@@ -23,7 +23,9 @@ Read [README.md](README.md) for the map. This file adds the rules and commands.
   checks before merge. Before opening a PR or pushing a fix to one, an author session
   (not the loop's fixer) runs Claude's code review on its own diff (Claude Code's
   built-in `code-review` skill, effort `low`) and fixes the findings first; it is not a
-  gate (`docs/operations/2026-10-27-author-precheck-decisions.md`).
+  gate (`docs/operations/2026-10-27-author-precheck-decisions.md`). A Claude-written
+  change also gets the second-vendor check, `scripts/codex-review.sh <base>` (GPT on
+  Codex, `docs/ai/codex.md`); a Codex-written change gets Claude's `code-review`.
 - **The OS must pass its checks before merge:** `typecheck`, `lint`, `test` and
   `next build`. Tests sit beside the code as `*.test.ts`.
 

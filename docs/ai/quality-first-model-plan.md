@@ -1,4 +1,4 @@
-# Quality-first model plan · PROPOSED (2026-12-20)
+# Quality-first model plan · IMPLEMENTED, steps 1 to 5 (2026-12-20)
 
 Goal: the best code and answers Nirmaan can get, while running out of plan
 limits rarely. Quality is the constraint, budget is the thing we optimise.
@@ -46,7 +46,8 @@ benchmarks (December 2026), so moving work between them costs no quality.
 | Code review (author pre-check) | GPT-6.3 Astra via Codex | Claude | independent vendor, and it spends the Plus pool, not Claude's |
 | Exploration, search, summaries inside Claude Code | Sonnet or Haiku subagents | | reading files needs no top model |
 | Client-facing writing (outreach, proposals) | Claude Sonnet 5.5 | | tone and the no-false-claims rules matter |
-| Prospect fit check, lead triage | Groq gpt-oss-120b (pending founder's yes on prospect data) | Claude Sonnet | 45/45 on the [fit-check comparison](2026-12-20-fit-check-comparison.md), no false claims, 16× faster than Sonnet |
+| Prospect fit check (public business facts only) | Groq gpt-oss-120b (founder's yes 2026-12-20, ZDR on) | Claude Sonnet | 45/45 on the [fit-check comparison](2026-12-20-fit-check-comparison.md), no false claims, 16× faster than Sonnet |
+| Lead triage (enquiries, contact details) | Claude Haiku or Sonnet | | private data: not covered by the Groq decision, untested |
 | Bulk first drafts of non-private text | best free model that passes its test | Claude edits the final | volume work off the plan |
 | Anything with client, prospect or personal data | Claude, GPT on Plus or Ollama | | privacy rule |
 
@@ -79,13 +80,22 @@ All are official features (docs: code.claude.com/docs/en/costs, model-config, su
 
 | # | Step | Owner | Needs founder? |
 |---|---|---|---|
-| 1 | Fit-check comparison (done, [results](2026-12-20-fit-check-comparison.md)); route the fit check to Groq with Sonnet fallback | agent | yes: sends public prospect facts to Groq |
-| 2 | Per-task fallback chain in the router (primary, then tested fallbacks) | agent | no |
-| 3 | Author pre-check with Codex (GPT-6.3 Astra) in addition to Claude's | agent | no |
-| 4 | Turn on `opusplan` and default subagent models for Nirmaan sessions | agent | no |
-| 5 | Codex as the standby coding agent when Claude is at its limit (AGENTS.md already works for it) | agent | no |
+| 1 | **Done.** Fit-check comparison ([results](2026-12-20-fit-check-comparison.md)); fit check routed to Groq with Sonnet fallback, Groq ZDR on | agent | founder said yes 2026-12-20 |
+| 2 | **Done.** Per-task fallback chain (`DEFAULT_FALLBACKS`, `callModel` tries them in order; [model-routing.md](model-routing.md)) | agent | no |
+| 3 | **Done.** `scripts/codex-review.sh`, rule in AGENTS.md ([codex.md](codex.md)) | agent | no |
+| 4 | **Done, changed.** Subagents without their own model run on Sonnet (`CLAUDE_CODE_SUBAGENT_MODEL`); `opusplan` is **not** the default (see below) | agent | no |
+| 5 | **Done.** `scripts/codex.sh` ([codex.md](codex.md)) | agent | no |
 | 6 | Change a PR review key to GPT | founder | yes: review gates are the founder's |
 | 7 | Any paid API or plan upgrade | founder | yes, and out of scope (fixed budget) |
+
+**Why `opusplan` is not the default.** It runs Sonnet for every turn outside
+plan mode, so most coding would move from Opus to Sonnet. Principle 1 says
+work moves to a cheaper model only after a test shows parity, and no coding
+test has. So the main session keeps its model; `/model opusplan` is the first
+thing to switch to when the weekly limit runs low, before Codex takes over.
+
+**Where the settings live.** `~/Nirmaan/.claude/settings.json` (outside the
+repos), read by sessions started in `~/Nirmaan`.
 
 ## Is Claude the right orchestrator?
 

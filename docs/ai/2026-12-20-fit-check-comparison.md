@@ -85,3 +85,10 @@ Groq, and the routing doc says prospect data stays off free cloud tiers.
 Groq's documentation says it does not train on API data, keeps it 30 days
 by default, and offers Zero Data Retention in its Data Controls settings
 (console.groq.com/docs/your-data); turning that on first is advised.
+
+## Decision (2026-12-20)
+
+The founder said yes. Groq's Global Zero Data Retention was turned on first, and
+`fit_check` now routes to Groq `openai/gpt-oss-120b` with Claude Sonnet 5.5 as the
+fallback (`os/src/lib/ai/router.ts`). A live call through the route took 1.7 s and
+passed.

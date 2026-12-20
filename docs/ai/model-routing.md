@@ -7,6 +7,7 @@
 | classification | cheap triage | Haiku |
 | requirements, content, research, code | most agent work, including discovery | Sonnet |
 | architecture | architecture, security, orchestration decisions | Opus |
+| fit_check | prospect fit check (`prospecting/audit.ts`) | Groq `openai/gpt-oss-120b`, fallback Sonnet |
 
 Plus `complexityHeuristic.ts` nudges one tier up or down per task from its
 text (free, no extra model call), logged when it fires.
@@ -16,6 +17,13 @@ principal-architect, security-engineer, devops-engineer, sre) are never
 down-tiered by the complexity heuristic, and every run creates a mandatory
 human review task. **PLANNED:** pinning low-risk bulk work to the cheapest tier.
 Overrides per task type via `AGENCY_OS_MODEL_<TYPE>_PROVIDER/_ID` env vars.
+
+**Fallbacks · IMPLEMENTED (2026-12-20).** A task type can list tested fallback
+models (`DEFAULT_FALLBACKS` in `router.ts`). `callModel` tries them in order when the
+primary errors, or when its reply fails the caller's `validate` check (the fit check
+passes `parseAudit`). Every attempt writes its own `AiUsage` row. Override with
+`AGENCY_OS_MODEL_<TYPE>_FALLBACK=provider:model,...` or `none`. List only models that
+passed the task's eval.
 
 ## Other models: OpenAI, Gemini and open models · IMPLEMENTED (free only)
 
@@ -50,6 +58,14 @@ models. Route only work with no client, prospect or personal data to them. INR a
 client work stay on Claude. Ollama runs on this machine, so it is the only free
 choice for private text.
 
+**One exception, the founder's yes (2026-12-20): the prospect fit check goes to
+Groq.** It sends public business facts (name, area, rating, what our site check saw)
+to Groq `openai/gpt-oss-120b`, which scored 45/45 with no false claims
+([comparison](2026-12-20-fit-check-comparison.md)). The Groq account has **Global
+Zero Data Retention on** (console → Settings → Data Controls), so inputs and outputs
+are not stored; Groq's docs also say API data is not used for training. Any other
+prospect or client task needs its own yes.
+
 Decision record: [2026-12-20-model-routing-decisions.md](2026-12-20-model-routing-decisions.md).
 
 **codex-cli runs with no tools.** Codex is an agent; the provider switches off its
@@ -63,7 +79,7 @@ owner's own ChatGPT and Codex use; keep it for work worth it. The plan's model l
 **No web search.** These providers have no web tools here, so prospecting's web
 research refuses them; keep `research` on Claude.
 
-**Defaults are unchanged.** Every task type still routes to Claude. Move one only
+**Defaults stay on Claude** except `fit_check` (above). Move another task type only
 after trying the model on real work of that type:
 
 ```sh
