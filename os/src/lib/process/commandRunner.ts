@@ -15,6 +15,8 @@ export interface RunCommandOptions {
   cwd: string;
   timeoutMs: number;
   env?: Record<string, string>;
+  /** Written to the child's stdin, which is then closed. Without it stdin is left as before. */
+  input?: string;
 }
 
 export interface RunCommandResult {
@@ -32,6 +34,11 @@ export function runCommand(command: string, args: string[], options: RunCommandO
       env: { ...process.env, ...options.env },
     };
     const child = spawn(command, args, spawnOptions);
+    if (options.input !== undefined) {
+      // A child that exits before reading all input would raise EPIPE here; its exit code tells the story instead.
+      child.stdin.on("error", () => {});
+      child.stdin.end(options.input);
+    }
 
     let stdout = "";
     let stderr = "";

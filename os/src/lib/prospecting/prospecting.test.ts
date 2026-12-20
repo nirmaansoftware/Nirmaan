@@ -9,7 +9,7 @@ import { parsePlaces, searchPlaces, type FoundBusiness } from "./places";
 import { parseWebBusinesses } from "./webSearch";
 import { fetchSite, isPrivateAddress, type FetchedSite } from "./safeFetch";
 import { extractSignals } from "./siteSignals";
-import { auditNext, auditProspect, parseAudit } from "./audit";
+import { auditNext, auditProspect, parseAudit, publicUrlsOnly } from "./audit";
 import { approveAndSendEmail, draftOutreach, finalBody, markSentManually, OPT_OUT_LINE, whatsappLink } from "./outreach";
 import { addSuppression, convertToLead, doNotContact, runProspectSearch, setProspectStatus } from "./service";
 import type { Mailer, OutgoingEmail } from "./mailer";
@@ -369,4 +369,11 @@ test("drafts are always signed", async () => {
   assert.match(withSignature("Hi, a short note about bookings.", "WHATSAPP", env), /\n\nSahaj Patel\nNirmaan · www\.nirmaan\.online$/);
   const signed = "Hi, a note.\n\nSahaj Patel\nNirmaan · www.nirmaan.online";
   assert.equal(withSignature(signed, "WHATSAPP", env), signed, "not signed twice");
+});
+
+test("only public URL parts go into the outside fit-check prompt", () => {
+  assert.equal(
+    publicUrlsOnly("Website: https://user:pw@shop.example.in/menu?token=abc#x (HTTP 200)\nUNKNOWN: http://clinic.example.com/?k=1 timed out"),
+    "Website: https://shop.example.in/menu (HTTP 200)\nUNKNOWN: http://clinic.example.com timed out"
+  );
 });
