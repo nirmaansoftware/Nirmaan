@@ -32,6 +32,14 @@ override, `AGENCY_OS_MODEL_<TYPE>_PROVIDER` and `_ID`.
 | `gemini` | Google's Gemini Flash and Gemma models | `GEMINI_API_KEY` | free tier |
 | `openai` | OpenAI's GPT models | `OPENAI_API_KEY` | always paid |
 
+**Accounts (set up 2026-12-20).** Gemini, OpenRouter and Groq keys belong to the
+nirmaansoftware@ Google login; `codex-cli` uses the owner's personal ChatGPT Plus. The
+OpenRouter key has a **$0 credit limit**, so it can call only free models even if the
+code guard were bypassed; free calls still pass (checked live). First live results:
+Groq `openai/gpt-oss-120b` 0.5 s, OpenRouter `z-ai/glm-5.3:free` 2 s, Gemini
+`gemini-3.5-flash-lite` 3 s, all correct on a lead-classification test. Free tiers
+return 429 (per-minute limits) and 503 (busy) often; callers must expect both.
+
 **Free only, by code.** OpenRouter refuses any model without `:free`, and `openai` is
 refused, until `AGENCY_OS_ALLOW_PAID_MODELS=1` is set. Set it only after the founder
 approves the spend. Groq and Gemini stay free while their accounts have no billing set
