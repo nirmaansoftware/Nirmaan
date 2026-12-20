@@ -11,19 +11,21 @@
  * src/lib/ai/providers/anthropic.ts) still exists and still works if that
  * tradeoff ever changes, but nothing routes to it by default.
  *
- * Other models (OpenAI, Gemini, open models via OpenRouter, Groq or a local
- * Ollama) go through providers/openaiCompatible.ts. No default routes to
+ * Other models: GPT on a ChatGPT plan through providers/codexCli.ts, and
+ * OpenAI, Gemini and open models (OpenRouter, Groq, a local Ollama) through
+ * providers/openaiCompatible.ts. No default routes to
  * them: a task type moves only by an override, after an eval shows the model
  * is good enough for it. Free models only, unless AGENCY_OS_ALLOW_PAID_MODELS=1.
  *
  * Defaults can be overridden per task type via environment variables:
- *   AGENCY_OS_MODEL_<TASKTYPE>_PROVIDER=claude-code-cli|anthropic|openrouter|groq|gemini|ollama|openai|mock
+ *   AGENCY_OS_MODEL_<TASKTYPE>_PROVIDER=claude-code-cli|anthropic|codex-cli|openrouter|groq|gemini|ollama|openai|mock
  *   AGENCY_OS_MODEL_<TASKTYPE>_ID=<model id>
  */
 
 export type ModelProviderName =
   | "claude-code-cli"
   | "anthropic"
+  | "codex-cli"
   | "openrouter"
   | "groq"
   | "gemini"
@@ -34,6 +36,7 @@ export type ModelProviderName =
 export const MODEL_PROVIDER_NAMES: readonly ModelProviderName[] = [
   "claude-code-cli",
   "anthropic",
+  "codex-cli",
   "openrouter",
   "groq",
   "gemini",

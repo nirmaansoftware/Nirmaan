@@ -25,6 +25,7 @@ override, `AGENCY_OS_MODEL_<TYPE>_PROVIDER` and `_ID`.
 
 | Provider | What it gives | Key in `os/.env.local` | Cost |
 |---|---|---|---|
+| `codex-cli` | GPT models (e.g. `gpt-6.3-astra`, `gpt-6-luna`) through the `codex` CLI signed in with ChatGPT | none (`codex login`; `CODEX_EXECPATH` to move it) | the ChatGPT plan, shared with personal use |
 | `ollama` | Open models on this machine (8 GB Mac: about 4B, e.g. `qwen3.5:4b`) | none (`OLLAMA_BASE_URL` to move it) | free, private |
 | `openrouter` | Hundreds of closed and open models; the free ones end in `:free` | `OPENROUTER_API_KEY` | free models only |
 | `groq` | Fast open models, e.g. `openai/gpt-oss-120b` (about 1,000 requests a day) | `GROQ_API_KEY` | free tier |
@@ -42,6 +43,14 @@ client work stay on Claude. Ollama runs on this machine, so it is the only free
 choice for private text.
 
 Decision record: [2026-12-20-model-routing-decisions.md](2026-12-20-model-routing-decisions.md).
+
+**codex-cli runs with no tools.** Codex is an agent; the provider switches off its
+shell, code mode, apps, plugins, browser, image and hook features, runs each call in a
+fresh empty folder with a read-only sandbox and no saved session, and ignores the
+user's own Codex config. Checked on codex-cli 0.179.0: asked to run `ls ~`, it fails
+closed and answers in text. The ChatGPT plan's usage limits are shared with the
+owner's own ChatGPT and Codex use; keep it for work worth it. The plan's model list:
+`codex debug models`.
 
 **No web search.** These providers have no web tools here, so prospecting's web
 research refuses them; keep `research` on Claude.
