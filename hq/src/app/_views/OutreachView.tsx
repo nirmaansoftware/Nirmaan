@@ -17,7 +17,7 @@ type Desk = NonNullable<ReturnType<typeof useSnapshot>["outreach"]>;
 function sendingLine(o: Desk): string {
   if (o.paused) return "paused (see above)";
   if (!o.today.sendingHours) return "outside sending hours (Mon to Sat, 09:00 to 19:00)";
-  if (o.today.sent >= o.today.cap) return `today's ${o.today.cap} sent; more tomorrow`;
+  if (o.today.sent >= o.today.cap) return `today's ${o.today.cap} sent; more on the next sending day`;
   const next = ist(o.today.nextSendAt);
   return next ? `next around ${next}` : "waiting for approved emails";
 }

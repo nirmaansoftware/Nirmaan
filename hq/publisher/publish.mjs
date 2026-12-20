@@ -13,6 +13,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { outreachSection } from "./outreach.mjs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -504,8 +505,8 @@ section("people: ip", () => {
 });
 
 // ---------- outreach ----------
-// ~/Nirmaan/outreach writes its desk after every send tick and pipeline run. Fields are picked one by
-// one: the businesses' email addresses (and anything else not named here) never leave the Mac.
+// ~/Nirmaan/outreach writes its desk after every send tick and pipeline run; outreach.mjs copies named
+// fields only and blanks addresses and numbers in free text, so contact details never leave the Mac.
 const outreach = section(
   "outreach",
   () => {
@@ -516,26 +517,7 @@ const outreach = section(
     } catch {
       throw new Error("outreach.json isn't valid JSON"); // never the parser's message: it can quote the file
     }
-    // Free text (a pause reason, a run summary) could quote an address or a number: blank them.
-    const scrub = (t) => t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[address]").replace(/\+?\d[\d\s-]{8,}\d/g, "[number]");
-    const str = (v) => (typeof v === "string" ? scrub(v.slice(0, 300)) : null);
-    const RESPONSES = ["Received a response", "No response yet", "Asked us to stop", "Email bounced", "Paid"];
-    const num = (v) => (Number.isFinite(v) ? v : 0);
-    return {
-      generatedAt: str(d.generatedAt),
-      today: { day: str(d.today?.day), sent: num(d.today?.sent), cap: num(d.today?.cap), nextSendAt: str(d.today?.nextSendAt), sendingHours: !!d.today?.sendingHours },
-      totals: { sent: num(d.totals?.sent), answered: num(d.totals?.answered) },
-      paused: str(d.paused),
-      healthy: d.healthy !== false,
-      queue: { ready: num(d.queue?.ready), target: num(d.queue?.target), researched: num(d.queue?.researched), qualified: num(d.queue?.qualified) },
-      searches: { used: num(d.places?.usedMonth), allowance: num(d.places?.monthly) },
-      modelsRestingUntil: str(d.modelsWaitUntil),
-      lastRun: d.lastRun ? { at: str(d.lastRun.at), did: (d.lastRun.did ?? []).slice(0, 8).map(str) } : null,
-      rows: (d.rows ?? []).slice(0, 300).map((r) => ({
-        business: str(r.business), city: str(r.city), site: str(r.site), demo: str(r.demo), sentOn: str(r.sentOn),
-        followUps: num(r.followUps), response: RESPONSES.includes(r.response) ? r.response : "No response yet", answered: !!r.answered,
-      })),
-    };
+    return outreachSection(d);
   },
   null,
 );

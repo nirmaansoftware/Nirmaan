@@ -112,9 +112,11 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
         failures: [{ cause: "model", n: 2 }, { cause: "harness", n: 1 }],
       },
     ],
-    outreach: {
+    outreach: (() => {
+      const day = new Date(now.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10); // India date
+      return {
       generatedAt: t(1),
-      today: { day: now.toISOString().slice(0, 10), sent: 7, cap: 20, nextSendAt: t(-18), sendingHours: true },
+      today: { day, sent: 7, cap: 20, nextSendAt: t(-18), sendingHours: true },
       totals: { sent: 2, answered: 1 },
       paused: null,
       healthy: true,
@@ -123,9 +125,10 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
       modelsRestingUntil: null,
       lastRun: { at: t(20), did: ["build: 6 built, 0 failed", "find: 15 searches, 4 qualified"] },
       rows: [
-        { business: "Sample Dental Care", city: "Vadodara", site: "https://example.com", demo: "https://demo.nirmaan.online/sample0001/", sentOn: now.toISOString().slice(0, 10), followUps: 0, response: "Received a response", answered: true },
-        { business: "Sample Physio Centre", city: "Rajkot", site: "https://example.org", demo: "https://demo.nirmaan.online/sample0002/", sentOn: now.toISOString().slice(0, 10), followUps: 1, response: "No response yet", answered: false },
+        { business: "Sample Dental Care", city: "Vadodara", site: "https://example.com", demo: "https://demo.nirmaan.online/sample0001/", sentOn: day, followUps: 0, response: "Received a response", answered: true },
+        { business: "Sample Physio Centre", city: "Rajkot", site: "https://example.org", demo: "https://demo.nirmaan.online/sample0002/", sentOn: day, followUps: 1, response: "No response yet", answered: false },
       ],
-    },
+      };
+    })(),
   };
 }
