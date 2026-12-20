@@ -107,7 +107,7 @@ rules:
     globs: [".github/workflows/os.yml", ".github/workflows/website.yml"]
     teams: [engineering]
   - id: agent-rules
-    globs: [".claude/**", "AGENTS.md", "CLAUDE.md", ".gitignore", ".dockerignore"]
+    globs: [".claude/**", "AGENTS.md", "CLAUDE.md", ".gitignore", ".dockerignore", "scripts/codex*.sh"]
     teams: [platform-quality]
   - id: agent-specs
     # Loaded at runtime by os/src/lib/agents/loadAgent.ts.
