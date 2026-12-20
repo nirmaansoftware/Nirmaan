@@ -41,6 +41,8 @@ models. Route only work with no client, prospect or personal data to them. INR a
 client work stay on Claude. Ollama runs on this machine, so it is the only free
 choice for private text.
 
+Decision record: [2026-12-20-model-routing-decisions.md](2026-12-20-model-routing-decisions.md).
+
 **No web search.** These providers have no web tools here, so prospecting's web
 research refuses them; keep `research` on Claude.
 
