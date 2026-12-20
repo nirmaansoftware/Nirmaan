@@ -13,6 +13,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { outreachSection } from "./outreach.mjs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -29,6 +30,7 @@ const CFG = {
   worktrees: env.HQ_WORKTREES ?? join(HOME, "Nirmaan/.worktrees"),
   repos: (env.HQ_REPOS ?? "nirmaansoftware/Nirmaan,nirmaansoftware/ip-nirmaan").split(","),
   out: env.HQ_OUT ?? join(HOME, ".nirmaan/hq/snapshot.json"),
+  outreach: env.HQ_OUTREACH ?? join(HOME, ".nirmaan/hq/outreach.json"),
   sessions: env.HQ_SESSIONS ?? join(HOME, ".claude/projects"),
   cacheDir: env.HQ_CACHE ?? join(HOME, ".nirmaan/hq/cache"),
   gh: env.HQ_GH ?? "gh",
@@ -502,6 +504,24 @@ section("people: ip", () => {
   }
 });
 
+// ---------- outreach ----------
+// ~/Nirmaan/outreach writes its desk after every send tick and pipeline run; outreach.mjs copies named
+// fields only and blanks addresses and numbers in free text, so contact details never leave the Mac.
+const outreach = section(
+  "outreach",
+  () => {
+    if (!existsSync(CFG.outreach)) return null;
+    let d;
+    try {
+      d = JSON.parse(readFileSync(CFG.outreach, "utf8"));
+    } catch {
+      throw new Error("outreach.json isn't valid JSON"); // never the parser's message: it can quote the file
+    }
+    return outreachSection(d);
+  },
+  null,
+);
+
 // ---------- assemble, check, write ----------
 for (const [name, msg] of problems) health.push({ id: `publisher-${name}`, label: `Publisher: ${name}`, status: "warn", detail: msg, since: iso(now) });
 
@@ -519,6 +539,7 @@ const snapshot = {
   staff,
   evals,
   people,
+  ...(outreach ? { outreach } : {}),
 };
 
 function keys(v, out = []) {
