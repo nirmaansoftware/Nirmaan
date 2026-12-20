@@ -104,6 +104,15 @@ export function chatUsage(usage: ChatCompletionResponse["usage"]): TokenUsage | 
   return { inputTokens: prompt, outputTokens: completion };
 }
 
+/**
+ * Some open models put their reasoning in the answer itself, as a leading
+ * <think>…</think> (DeepSeek, Qwen) or <thought>…</thought> (Gemma on the
+ * Gemini API) block. Only a block at the very start is removed.
+ */
+export function stripReasoning(text: string): string {
+  return text.replace(/^\s*<(think|thought)>[\s\S]*?<\/\1>\s*/, "");
+}
+
 function messageText(content: string | { type?: string; text?: string }[] | null | undefined): string {
   if (typeof content === "string") return content;
   if (Array.isArray(content)) return content.map((part) => (typeof part.text === "string" ? part.text : "")).join("");
@@ -181,7 +190,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
 
     const data = (await response.json()) as ChatCompletionResponse;
     const choice = data.choices?.[0];
-    const text = messageText(choice?.message?.content);
+    const text = stripReasoning(messageText(choice?.message?.content));
     if (!text) {
       const why =
         choice?.finish_reason === "length"

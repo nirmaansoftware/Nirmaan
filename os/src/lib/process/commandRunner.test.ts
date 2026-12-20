@@ -52,3 +52,14 @@ test("runCommand reports a spawn error for a nonexistent command rather than thr
   assert.equal(result.exitCode, null);
   assert.match(result.stderr, /spawn error/);
 });
+
+test("runCommand writes input to the child's stdin and closes it", async () => {
+  const script = "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>console.log('got:'+d))";
+  const result = await runCommand(process.execPath, ["-e", script], {
+    cwd: process.cwd(),
+    timeoutMs: 5000,
+    input: "hello stdin",
+  });
+  assert.equal(result.exitCode, 0);
+  assert.match(result.stdout, /got:hello stdin/);
+});

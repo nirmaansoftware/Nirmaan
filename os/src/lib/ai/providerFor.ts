@@ -4,6 +4,7 @@ import { ClaudeCodeCliProvider } from "@/lib/ai/providers/claudeCodeCli";
 import { AnthropicProvider } from "@/lib/ai/providers/anthropic";
 import { MockProvider } from "@/lib/ai/providers/mock";
 import { OpenAICompatibleProvider } from "@/lib/ai/providers/openaiCompatible";
+import { CodexCliProvider } from "@/lib/ai/providers/codexCli";
 
 /** The concrete provider for a routed model config. One place, shared by runAgent and callModel. */
 export function providerFor(config: ModelConfig): ModelProvider {
@@ -12,6 +13,8 @@ export function providerFor(config: ModelConfig): ModelProvider {
       return new ClaudeCodeCliProvider();
     case "anthropic":
       return new AnthropicProvider();
+    case "codex-cli":
+      return new CodexCliProvider();
     case "openrouter":
     case "groq":
     case "gemini":
@@ -36,6 +39,7 @@ export function webResearchProvider(config: ModelConfig): ModelProvider {
       return new ClaudeCodeCliProvider(undefined, 600_000, undefined, 3, { webTools: true });
     case "anthropic":
       return new AnthropicProvider(undefined, { webTools: true });
+    case "codex-cli":
     case "openrouter":
     case "groq":
     case "gemini":

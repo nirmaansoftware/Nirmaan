@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OpenAICompatibleProvider, assertFreeOrAllowed, chatUsage } from "@/lib/ai/providers/openaiCompatible";
+import { OpenAICompatibleProvider, assertFreeOrAllowed, chatUsage, stripReasoning } from "@/lib/ai/providers/openaiCompatible";
 
 const REQUEST = { systemPrompt: "be brief", userPrompt: "hello", model: "qwen3.5:4b", maxTokens: 100 };
 
@@ -158,4 +158,19 @@ test("chatUsage splits cached tokens out of prompt tokens and never guesses miss
   });
   assert.equal(chatUsage({ completion_tokens: 10 }), undefined);
   assert.equal(chatUsage(undefined), undefined);
+});
+
+test("stripReasoning removes a leading <think> or <thought> block and nothing else", () => {
+  assert.equal(stripReasoning("<thought>* site means website</thought>WEBSITE"), "WEBSITE");
+  assert.equal(stripReasoning("  <think>\nhmm\n</think>\n\nAPP"), "APP");
+  assert.equal(stripReasoning("Use <think> tags like this: <think>x</think>"), "Use <think> tags like this: <think>x</think>");
+  assert.equal(stripReasoning("plain"), "plain");
+});
+
+test("a reply that is only reasoning counts as no text", async () => {
+  const provider = new OpenAICompatibleProvider("ollama", {
+    env: {},
+    fetch: fakeFetch({ choices: [{ finish_reason: "length", message: { content: "<think>still going</think>" } }] }),
+  });
+  await assert.rejects(provider.complete(REQUEST), /used all 100 tokens/);
 });
