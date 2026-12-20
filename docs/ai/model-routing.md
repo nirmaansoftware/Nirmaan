@@ -16,3 +16,49 @@ principal-architect, security-engineer, devops-engineer, sre) are never
 down-tiered by the complexity heuristic, and every run creates a mandatory
 human review task. **PLANNED:** pinning low-risk bulk work to the cheapest tier.
 Overrides per task type via `AGENCY_OS_MODEL_<TYPE>_PROVIDER/_ID` env vars.
+
+## Other models: OpenAI, Gemini and open models · IMPLEMENTED (free only)
+
+`src/lib/ai/providers/openaiCompatible.ts` is one provider for every service that
+speaks OpenAI's chat-completions format. Pick it per task type with the usual
+override, `AGENCY_OS_MODEL_<TYPE>_PROVIDER` and `_ID`.
+
+| Provider | What it gives | Key in `os/.env.local` | Cost |
+|---|---|---|---|
+| `ollama` | Open models on this machine (8 GB Mac: about 4B, e.g. `qwen3.5:4b`) | none (`OLLAMA_BASE_URL` to move it) | free, private |
+| `openrouter` | Hundreds of closed and open models; the free ones end in `:free` | `OPENROUTER_API_KEY` | free models only |
+| `groq` | Fast open models, e.g. `openai/gpt-oss-120b` (about 1,000 requests a day) | `GROQ_API_KEY` | free tier |
+| `gemini` | Google's Gemini Flash and Gemma models | `GEMINI_API_KEY` | free tier |
+| `openai` | OpenAI's GPT models | `OPENAI_API_KEY` | always paid |
+
+**Free only, by code.** OpenRouter refuses any model without `:free`, and `openai` is
+refused, until `AGENCY_OS_ALLOW_PAID_MODELS=1` is set. Set it only after the founder
+approves the spend. Groq and Gemini stay free while their accounts have no billing set
+up; keep it off.
+
+**Privacy.** Free cloud tiers (Gemini's for certain) may use prompts to improve their
+models. Route only work with no client, prospect or personal data to them. INR and
+client work stay on Claude. Ollama runs on this machine, so it is the only free
+choice for private text.
+
+**No web search.** These providers have no web tools here, so prospecting's web
+research refuses them; keep `research` on Claude.
+
+**Defaults are unchanged.** Every task type still routes to Claude. Move one only
+after trying the model on real work of that type:
+
+```sh
+cd os
+npm run model:try -- ollama qwen3.5:4b "Classify this lead as web, app or other: ..."
+npm run model:try -- openrouter nvidia/nemotron-3-ultra-550b-a55b:free "Draft a two-line intro for a dentist"
+```
+
+Then, for example, in `os/.env.local`:
+
+```sh
+AGENCY_OS_MODEL_CLASSIFICATION_PROVIDER=ollama
+AGENCY_OS_MODEL_CLASSIFICATION_ID=qwen3.5:4b
+```
+
+Ollama setup: `brew install ollama`, `ollama serve`, then `ollama pull qwen3.5:4b`.
+Free model lists change weekly; check https://openrouter.ai/collections/free-models.

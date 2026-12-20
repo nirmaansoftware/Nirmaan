@@ -15,7 +15,11 @@
 
 const SECRET_PATTERNS: RegExp[] = [
   /sk-ant-[a-zA-Z0-9_-]{20,}/g, // Anthropic API keys
+  /sk-or-v1-[a-zA-Z0-9]{20,}/g, // OpenRouter API keys
+  /sk-proj-[a-zA-Z0-9_-]{20,}/g, // OpenAI project keys
   /sk-[a-zA-Z0-9]{20,}/g, // OpenAI-style keys
+  /gsk_[a-zA-Z0-9]{20,}/g, // Groq API keys
+  /AIza[0-9A-Za-z_-]{35}/g, // Google API keys (Gemini)
   /sk_live_[a-zA-Z0-9]{10,}/g, // Stripe live secret keys
   /sk_test_[a-zA-Z0-9]{10,}/g, // Stripe test secret keys
   /AKIA[0-9A-Z]{16}/g, // AWS access key IDs

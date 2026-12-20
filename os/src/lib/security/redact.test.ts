@@ -61,3 +61,17 @@ test("redacts multiple secrets in the same string", () => {
   const result = redactSecrets(text);
   assert.equal((result.match(/\[REDACTED\]/g) ?? []).length, 2);
 });
+
+test("redacts OpenRouter, OpenAI project, Groq and Google API keys", () => {
+  const keys = [
+    fake("sk-or-v1-", "0123456789abcdef0123456789abcdef"),
+    fake("sk-proj-", "Abc_def-0123456789ABCDEFGHIJ"),
+    fake("gsk_", "abcdefghijklmnopqrstuvwxyz012345"),
+    fake("AIza", "SyA0123456789abcdefghijklmnopqrstuv"),
+  ];
+  for (const key of keys) {
+    const result = redactSecrets(`key: ${key} end`);
+    assert.ok(!result.includes(key), `${key.slice(0, 6)}… was not redacted`);
+    assert.match(result, /\[REDACTED\]/);
+  }
+});

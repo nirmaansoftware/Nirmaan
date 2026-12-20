@@ -81,9 +81,10 @@ database location.
 | `SKILLS_ROOT` | Skill files, loaded only when a caller names them. Default `../skills`. Fly: `/srv/skills`. |
 | `CAPABILITY_ROOT` | Where eval runs append capability records (`records/*.jsonl`). Default `../capability`. |
 | `CLAUDE_CODE_EXECPATH` | The `claude` CLI the OS calls for model work. Default: `claude` on `PATH`. |
-| `AGENCY_OS_MODEL_<TASKTYPE>_PROVIDER` / `_ID` | Model routing overrides, e.g. `AGENCY_OS_MODEL_REQUIREMENTS_PROVIDER=mock` to run discovery without a model. |
+| `AGENCY_OS_MODEL_<TASKTYPE>_PROVIDER` / `_ID` | Model routing overrides, e.g. `AGENCY_OS_MODEL_REQUIREMENTS_PROVIDER=mock` to run discovery without a model. Try a model first with `npm run model:try`. |
 | `AGENCY_OS_DISABLE_COMPLEXITY_ROUTING` | `1` switches off per-task model up- and down-tiering. |
 | `ANTHROPIC_API_KEY` | Only for the raw Anthropic provider, which nothing routes to by default. |
+| `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `OLLAMA_BASE_URL` | Other models (OpenRouter, Groq, Gemini, OpenAI, local Ollama), used only when a routing override names them. Free models only unless `AGENCY_OS_ALLOW_PAID_MODELS=1`. See [model routing](../docs/ai/model-routing.md). |
 | `NIRMAAN_OS_URL` | Public base URL used in links the OS sends. Defaults to the request host. |
 | `NIRMAAN_INTAKE_ORIGINS` | Comma-separated origins allowed to post to `/api/intake`. Default `https://nirmaan.online`. |
 | `NIRMAAN_PASSWORD` | Password for the account `npm run user:create` makes. |

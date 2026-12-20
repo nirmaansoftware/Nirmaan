@@ -15,7 +15,8 @@
     "user:create": "tsx scripts/create-user.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "campaigns:worker": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/campaign-worker.ts",
-    "campaigns:tick": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/campaign-worker.ts --once"
+    "campaigns:tick": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/campaign-worker.ts --once",
+    "model:try": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/try-model.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

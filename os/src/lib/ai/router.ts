@@ -11,12 +11,36 @@
  * src/lib/ai/providers/anthropic.ts) still exists and still works if that
  * tradeoff ever changes, but nothing routes to it by default.
  *
+ * Other models (OpenAI, Gemini, open models via OpenRouter, Groq or a local
+ * Ollama) go through providers/openaiCompatible.ts. No default routes to
+ * them: a task type moves only by an override, after an eval shows the model
+ * is good enough for it. Free models only, unless AGENCY_OS_ALLOW_PAID_MODELS=1.
+ *
  * Defaults can be overridden per task type via environment variables:
- *   AGENCY_OS_MODEL_<TASKTYPE>_PROVIDER=claude-code-cli|anthropic|mock
+ *   AGENCY_OS_MODEL_<TASKTYPE>_PROVIDER=claude-code-cli|anthropic|openrouter|groq|gemini|ollama|openai|mock
  *   AGENCY_OS_MODEL_<TASKTYPE>_ID=<model id>
  */
 
-export type ModelProviderName = "claude-code-cli" | "anthropic" | "mock";
+export type ModelProviderName =
+  | "claude-code-cli"
+  | "anthropic"
+  | "openrouter"
+  | "groq"
+  | "gemini"
+  | "ollama"
+  | "openai"
+  | "mock";
+
+export const MODEL_PROVIDER_NAMES: readonly ModelProviderName[] = [
+  "claude-code-cli",
+  "anthropic",
+  "openrouter",
+  "groq",
+  "gemini",
+  "ollama",
+  "openai",
+  "mock",
+];
 
 export type TaskType =
   | "requirements" // Product Manager, Business Analyst
@@ -46,10 +70,24 @@ const DEFAULT_ROUTES: Record<TaskType, ModelConfig> = {
 
 function envOverride(taskType: TaskType): Partial<ModelConfig> {
   const key = taskType.toUpperCase();
-  const provider = process.env[`AGENCY_OS_MODEL_${key}_PROVIDER`] as ModelProviderName | undefined;
+  const provider = process.env[`AGENCY_OS_MODEL_${key}_PROVIDER`];
   const model = process.env[`AGENCY_OS_MODEL_${key}_ID`];
   const override: Partial<ModelConfig> = {};
-  if (provider) override.provider = provider;
+  if (provider) {
+    // A typo must fail loudly, not fall through to the mock provider.
+    if (!(MODEL_PROVIDER_NAMES as readonly string[]).includes(provider)) {
+      throw new Error(
+        `AGENCY_OS_MODEL_${key}_PROVIDER="${provider}" is not a known provider. Use one of: ${MODEL_PROVIDER_NAMES.join(", ")}.`
+      );
+    }
+    // The default model ids are Claude's; any other provider needs its own.
+    if (!model && !["claude-code-cli", "anthropic", "mock"].includes(provider)) {
+      throw new Error(
+        `AGENCY_OS_MODEL_${key}_PROVIDER="${provider}" needs a model too: set AGENCY_OS_MODEL_${key}_ID (e.g. qwen3.5:4b for ollama).`
+      );
+    }
+    override.provider = provider as ModelProviderName;
+  }
   if (model) override.model = model;
   return override;
 }
