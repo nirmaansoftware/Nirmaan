@@ -16,7 +16,7 @@ import { segmentLabel } from "./service";
  * judge the fit against Nirmaan's ideal customer and packages. The score is
  * advice for a person deciding whom to contact, never an automatic trigger.
  */
-const SYSTEM_PROMPT = `You assess whether a business is a good prospect for Nirmaan, a small Indian software studio. Nirmaan's positioning: "You bring the problem. We build the system." It builds the simplest system that solves a real business problem.
+export const FIT_CHECK_SYSTEM_PROMPT = `You assess whether a business is a good prospect for Nirmaan, a small Indian software studio. Nirmaan's positioning: "You bring the problem. We build the system." It builds the simplest system that solves a real business problem.
 
 Best fit: small and mid-sized businesses (roughly 5 to 200 people) running on WhatsApp, spreadsheets, paper or a patchwork of tools, feeling the cost (lost orders, missed follow-ups, double bookings, no online presence where customers look). A problem that recurs and touches revenue or customers.
 Poor fit: large enterprises with in-house teams, businesses that already have a strong modern site and systems, regulated work needing certifications (e.g. medical devices), or no visible problem at all.
@@ -136,7 +136,7 @@ export async function auditProspect(actor: Actor, prospectId: string, deps: { fe
   const { completion } = await callModel({
     task: "prospect-audit",
     taskType: "research",
-    systemPrompt: SYSTEM_PROMPT,
+    systemPrompt: FIT_CHECK_SYSTEM_PROMPT,
     userPrompt: facts.join("\n"),
     prospectId: p.id,
     provider: deps.provider,

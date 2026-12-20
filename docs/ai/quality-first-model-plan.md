@@ -1,0 +1,100 @@
+# Quality-first model plan · PROPOSED (2026-12-20)
+
+Goal: the best code and answers Nirmaan can get, while running out of plan
+limits rarely. Quality is the constraint, budget is the thing we optimise.
+So the rule is never "use a weaker model to save money". It is: **spend the
+best model's limits only where its quality shows, and get everything else
+from pools we already pay for or that are free, after a test proves parity.**
+
+## What we have (all paid for already, or free)
+
+| Pool | Models | Limit shape | Best at |
+|---|---|---|---|
+| Claude plan (`claude-code-cli`, Claude Code) | Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 | 5-hour and weekly limits | orchestration, hard code, architecture, careful writing |
+| ChatGPT Plus (`codex-cli`, Codex CLI) | GPT-6.3 Astra, 6.2 Sol, 6.1 Terra, 6 Luna | its own limits, shared with personal ChatGPT | a second top coder and an independent reviewer |
+| Groq (free) | gpt-oss-120b/20b, Qwen3.8 27B | ~1,000 requests/day per model | fast, cheap, structured jobs |
+| OpenRouter (free, key capped at $0) | GLM-5.3, Nemotron 3 Ultra, Gemma 4, 11 more | **50 free requests a day** in total, models come and go | occasional second opinions, not volume |
+| Gemini (free) | Gemini 3.x Flash, Gemma 4 | tight per-minute limits | bulk, non-private text |
+| Ollama (this Mac) | Qwen3.5 4B | none; slow, small | private triage |
+
+Two subscriptions mean **two separate limit pools of top-tier models**.
+That is the biggest lever: Claude and GPT-6.3 Astra are level on the
+benchmarks (December 2026), so moving work between them costs no quality.
+
+## Principles
+
+1. **Quality gates decide routing, not price.** A task moves to a cheaper
+   model only after the same test set shows it scores as well as the current
+   model on that task (the fit-check comparison is the first such test). A
+   regression moves it back.
+2. **Verification beats a bigger model.** Tests, types, lint and builds catch
+   more than an upgrade does, and cost no model calls. Keep them first.
+3. **Two vendors review better than one.** A second model from a different
+   vendor finds different mistakes. Use GPT as the second pair of eyes on
+   Claude's work, and the reverse.
+4. **Private data never goes to free cloud tiers** (they may train on it).
+   Client, prospect and INR work stay on Claude, GPT on Plus, or Ollama.
+5. **Measure.** `AiUsage` records every OS call; the plan's own `/usage`
+   shows Claude Code usage. Decide from those, not guesses.
+
+## Routing by kind of work
+
+| Work | Primary | Second opinion / fallback | Why |
+|---|---|---|---|
+| Orchestration, planning, architecture | Claude Fable 5.2 or Opus 5.5 | GPT-6.3 Astra (Codex) reviews the plan | top of agentic benchmarks; mistakes here are the most expensive |
+| Writing and changing code | Claude Sonnet 5.5, Opus for hard parts | GPT-6.3 Astra when Claude is at its limit | quality held by tests, not by always using the largest model |
+| Code review (author pre-check) | GPT-6.3 Astra via Codex | Claude | independent vendor, and it spends the Plus pool, not Claude's |
+| Exploration, search, summaries inside Claude Code | Sonnet or Haiku subagents | | reading files needs no top model |
+| Client-facing writing (outreach, proposals) | Claude Sonnet 5.5 | | tone and the no-false-claims rules matter |
+| Prospect fit check, lead triage | Groq gpt-oss-120b (pending founder's yes on prospect data) | Claude Sonnet | 45/45 on the [fit-check comparison](2026-12-20-fit-check-comparison.md), no false claims, 16× faster than Sonnet |
+| Bulk first drafts of non-private text | best free model that passes its test | Claude edits the final | volume work off the plan |
+| Anything with client, prospect or personal data | Claude, GPT on Plus or Ollama | | privacy rule |
+
+## Claude Code habits that save limits without losing quality
+
+All are official features (docs: code.claude.com/docs/en/costs, model-config, sub-agents):
+
+- **`opusplan`**: Opus while planning, Sonnet while carrying out the plan.
+- **Subagents with `model: sonnet` or `haiku`** for searching and reading;
+  the main session keeps the top model for decisions.
+- **`/effort`**: lower effort for routine edits, high for design and debugging.
+- **`/clear` between unrelated tasks, `/compact <focus>` in long ones.** A
+  long context is re-read on every turn; this session is an example.
+- **Skills instead of a big CLAUDE.md**: skills load only when used.
+- **graphify first** (already a rule): a scoped graph answer instead of
+  reading many files.
+- **Not a saver:** fast mode draws extra usage credits; it does not stretch
+  plan limits.
+
+## When Claude's limit is hit
+
+1. Keep working in **Codex CLI on GPT-6.3 Astra** for coding (same repo,
+   same tests, same PR rules). Quality is level; only the limit pool changes.
+2. The OS falls back per task type to the next model that passed its test,
+   never to an untested one.
+3. The auto-resume tooling (suspended 2026-11-25) can restart Claude work
+   at the reset.
+
+## Steps
+
+| # | Step | Owner | Needs founder? |
+|---|---|---|---|
+| 1 | Fit-check comparison (done, [results](2026-12-20-fit-check-comparison.md)); route the fit check to Groq with Sonnet fallback | agent | yes: sends public prospect facts to Groq |
+| 2 | Per-task fallback chain in the router (primary, then tested fallbacks) | agent | no |
+| 3 | Author pre-check with Codex (GPT-6.3 Astra) in addition to Claude's | agent | no |
+| 4 | Turn on `opusplan` and default subagent models for Nirmaan sessions | agent | no |
+| 5 | Codex as the standby coding agent when Claude is at its limit (AGENTS.md already works for it) | agent | no |
+| 6 | Change a PR review key to GPT | founder | yes: review gates are the founder's |
+| 7 | Any paid API or plan upgrade | founder | yes, and out of scope (fixed budget) |
+
+## Is Claude the right orchestrator?
+
+Yes, today. Fable 5.2 leads SWE-bench Pro (93%) and the Artificial Analysis
+index, narrowly ahead of GPT-6.3 Astra. Claude Code cannot run on another
+vendor's model: Anthropic's gateway docs say it does not support routing
+Claude Code to non-Claude models, and subagents take Claude models only
+(code.claude.com/docs/en/llm-gateway, /sub-agents). If GPT ever clearly
+leads, the switch is to a different harness (Codex CLI, which reads the
+same AGENTS.md), not a setting in Claude Code. Inside Nirmaan OS the
+orchestrator's model is a router entry, so it could move with one env
+override, after its eval.
