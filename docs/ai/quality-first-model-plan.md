@@ -33,7 +33,10 @@ benchmarks (December 2026), so moving work between them costs no quality.
    vendor finds different mistakes. Use GPT as the second pair of eyes on
    Claude's work, and the reverse.
 4. **Private data never goes to free cloud tiers** (they may train on it).
-   Client, prospect and INR work stay on Claude, GPT on Plus, or Ollama.
+   Client, prospect and INR work stay on Claude, GPT on Plus, or Ollama. One
+   exception, by the founder's yes of 2026-12-20: the prospect fit check
+   (public business facts only) runs on Groq, with Zero Data Retention on
+   ([model-routing.md](model-routing.md)). Anything else needs its own yes.
 5. **Measure.** `AiUsage` records every OS call; the plan's own `/usage`
    shows Claude Code usage. Decide from those, not guesses.
 
