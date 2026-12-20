@@ -14,6 +14,7 @@ export function HqNav() {
     { href: "/team", label: "Team", count: busyMap(s).size },
     { href: "/work", label: "Work", count: s.lanes.filter((l) => l.status === "working").length },
     { href: "/needs-you", label: "Needs you", count: s.waiting.length },
+    { href: "/outreach", label: "Outreach", count: s.outreach?.totals.answered },
     { href: "/goals", label: "Goals" },
     { href: "/reviews", label: "Reviews", group: "Under the hood" },
     { href: "/evals", label: "Evals", group: "Under the hood" },

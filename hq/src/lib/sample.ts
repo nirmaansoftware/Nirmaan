@@ -112,5 +112,20 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
         failures: [{ cause: "model", n: 2 }, { cause: "harness", n: 1 }],
       },
     ],
+    outreach: {
+      generatedAt: t(1),
+      today: { day: now.toISOString().slice(0, 10), sent: 7, cap: 20, nextSendAt: t(-18), sendingHours: true },
+      totals: { sent: 2, answered: 1 },
+      paused: null,
+      healthy: true,
+      queue: { ready: 41, target: 60, researched: 9, qualified: 22 },
+      searches: { used: 240, allowance: 1000 },
+      modelsRestingUntil: null,
+      lastRun: { at: t(20), did: ["build: 6 built, 0 failed", "find: 15 searches, 4 qualified"] },
+      rows: [
+        { business: "Sample Dental Care", city: "Vadodara", site: "https://example.com", demo: "https://demo.nirmaan.online/sample0001/", sentOn: now.toISOString().slice(0, 10), followUps: 0, response: "Received a response", answered: true },
+        { business: "Sample Physio Centre", city: "Rajkot", site: "https://example.org", demo: "https://demo.nirmaan.online/sample0002/", sentOn: now.toISOString().slice(0, 10), followUps: 1, response: "No response yet", answered: false },
+      ],
+    },
   };
 }

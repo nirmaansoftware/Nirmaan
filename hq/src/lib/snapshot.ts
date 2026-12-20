@@ -157,6 +157,37 @@ export interface Snapshot {
   evals: EvalBatch[];
   /** Everyone on staff (optional for older snapshots). */
   people?: Person[];
+  /** Demo-site outreach (~/Nirmaan/outreach), when its desk file is on the Mac. */
+  outreach?: Outreach;
+}
+
+/** One business we emailed. Its address stays on the Mac's own desk: hq never carries contact details. */
+export interface OutreachRow {
+  business: string;
+  city: string;
+  site: string | null; // their current website
+  demo: string; // the demo we built them
+  sentOn: string; // YYYY-MM-DD, India time
+  followUps: number;
+  response: string; // "Received a response", "No response yet", "Asked us to stop", "Email bounced", "Paid"
+  answered: boolean;
+}
+
+export interface Outreach {
+  generatedAt: string;
+  today: { day: string; sent: number; cap: number; nextSendAt: string | null; sendingHours: boolean };
+  totals: { sent: number; answered: number };
+  paused: string | null;
+  /** False while bounces or stops run high: the daily cap is held a step back. */
+  healthy: boolean;
+  /** ready = demos built and waiting for their first email; target = about three days of sending. */
+  queue: { ready: number; target: number; researched: number; qualified: number };
+  /** Google Places searches this month, against the free allowance. */
+  searches: { used: number; allowance: number };
+  /** Set while the Claude plan is at its limit and the pipeline waits for the reset. */
+  modelsRestingUntil: string | null;
+  lastRun: { at: string; did: string[] } | null;
+  rows: OutreachRow[];
 }
 
 export function modelFamily(model: string): ModelFamily {

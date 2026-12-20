@@ -29,6 +29,7 @@ const CFG = {
   worktrees: env.HQ_WORKTREES ?? join(HOME, "Nirmaan/.worktrees"),
   repos: (env.HQ_REPOS ?? "nirmaansoftware/Nirmaan,nirmaansoftware/ip-nirmaan").split(","),
   out: env.HQ_OUT ?? join(HOME, ".nirmaan/hq/snapshot.json"),
+  outreach: env.HQ_OUTREACH ?? join(HOME, ".nirmaan/hq/outreach.json"),
   sessions: env.HQ_SESSIONS ?? join(HOME, ".claude/projects"),
   cacheDir: env.HQ_CACHE ?? join(HOME, ".nirmaan/hq/cache"),
   gh: env.HQ_GH ?? "gh",
@@ -502,6 +503,35 @@ section("people: ip", () => {
   }
 });
 
+// ---------- outreach ----------
+// ~/Nirmaan/outreach writes its desk after every send tick and pipeline run. Fields are picked one by
+// one: the businesses' email addresses (and anything else not named here) never leave the Mac.
+const outreach = section(
+  "outreach",
+  () => {
+    if (!existsSync(CFG.outreach)) return null;
+    const d = JSON.parse(readFileSync(CFG.outreach, "utf8"));
+    const str = (v) => (typeof v === "string" ? v.slice(0, 300) : null);
+    const num = (v) => (Number.isFinite(v) ? v : 0);
+    return {
+      generatedAt: str(d.generatedAt),
+      today: { day: str(d.today?.day), sent: num(d.today?.sent), cap: num(d.today?.cap), nextSendAt: str(d.today?.nextSendAt), sendingHours: !!d.today?.sendingHours },
+      totals: { sent: num(d.totals?.sent), answered: num(d.totals?.answered) },
+      paused: str(d.paused),
+      healthy: d.healthy !== false,
+      queue: { ready: num(d.queue?.ready), target: num(d.queue?.target), researched: num(d.queue?.researched), qualified: num(d.queue?.qualified) },
+      searches: { used: num(d.places?.usedMonth), allowance: num(d.places?.monthly) },
+      modelsRestingUntil: str(d.modelsWaitUntil),
+      lastRun: d.lastRun ? { at: str(d.lastRun.at), did: (d.lastRun.did ?? []).slice(0, 8).map(str) } : null,
+      rows: (d.rows ?? []).slice(0, 300).map((r) => ({
+        business: str(r.business), city: str(r.city), site: str(r.site), demo: str(r.demo), sentOn: str(r.sentOn),
+        followUps: num(r.followUps), response: str(r.response), answered: !!r.answered,
+      })),
+    };
+  },
+  null,
+);
+
 // ---------- assemble, check, write ----------
 for (const [name, msg] of problems) health.push({ id: `publisher-${name}`, label: `Publisher: ${name}`, status: "warn", detail: msg, since: iso(now) });
 
@@ -519,6 +549,7 @@ const snapshot = {
   staff,
   evals,
   people,
+  ...(outreach ? { outreach } : {}),
 };
 
 function keys(v, out = []) {
