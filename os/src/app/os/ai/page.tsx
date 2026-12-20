@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import { aiUsageSummary } from "@/lib/ai/summary";
 import { can } from "@/lib/auth/permissions";
 import { requireUser } from "@/lib/web/session";
-import { resolveModel, type TaskType } from "@/lib/ai/router";
+import { resolveModel, TASK_TYPES } from "@/lib/ai/router";
 import { NoAccess, PageHead } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "AI usage" };
-
-const TASK_TYPES: TaskType[] = ["classification", "requirements", "content", "research", "code", "architecture"];
 
 export default async function AiPage() {
   const user = await requireUser();
