@@ -134,7 +134,7 @@ export function OutreachView() {
               </thead>
               <tbody>
                 {o.rows.map((r) => (
-                  <tr key={r.demo}>
+                  <tr key={`${r.demo}|${r.business}|${r.sentOn}`}>
                     <td>
                       {r.site ? (
                         <a href={r.site} target="_blank" rel="noopener noreferrer">
@@ -147,9 +147,13 @@ export function OutreachView() {
                       <span className="muted">{r.city}</span>
                     </td>
                     <td>
-                      <a href={r.demo} target="_blank" rel="noopener noreferrer">
-                        Demo
-                      </a>
+                      {r.demo ? (
+                        <a href={r.demo} target="_blank" rel="noopener noreferrer">
+                          Demo
+                        </a>
+                      ) : (
+                        <span className="muted">none</span>
+                      )}
                     </td>
                     <td className="mono num">
                       {r.sentOn}

@@ -6,20 +6,29 @@
 
 const RESPONSES = ["Received a response", "No response yet", "Asked us to stop", "Email bounced", "Paid"];
 
-/** Blanks email addresses and phone-like runs of 10+ digits (dates and counts have fewer). */
+/** Blanks email addresses and phone-like runs of 10+ digits; dates and times (ISO or "YYYY-MM-DD HH:MM") survive. */
 export function scrub(t) {
-  return t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[address]").replace(/\+?\(?(?:\d[\s\-.()]{0,3}){9,}\d/g, "[number]");
+  const kept = [];
+  const held = t.replace(/\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?/g, (m) => `\u0000${kept.push(m) - 1}\u0000`);
+  return held
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[address]")
+    .replace(/\+?\(?(?:\d[\s\-.()]{0,3}){9,}\d/g, "[number]")
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)]);
 }
 
-const text = (v, max = 300) => (typeof v === "string" ? scrub(v.slice(0, max)) : null);
+// Scrub the whole string first, then cut: a cut first could leave half an address that no longer matches.
+const text = (v, max = 300) => (typeof v === "string" ? scrub(v).slice(0, max) : null);
 const num = (v) => (Number.isFinite(v) ? v : 0);
 const time = (v) => (typeof v === "string" && Number.isFinite(Date.parse(v)) ? new Date(Date.parse(v)).toISOString() : null);
 const day = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+/** http(s) links only, no credentials, and only origin + path: queries and fragments can carry contact details. */
 const link = (v) => {
   if (typeof v !== "string") return null;
   try {
     const u = new URL(v);
-    return (u.protocol === "https:" || u.protocol === "http:") && !u.username && !u.password ? u.href.slice(0, 300) : null;
+    if ((u.protocol !== "https:" && u.protocol !== "http:") || u.username || u.password) return null;
+    const path = scrub(decodeURIComponent(u.pathname)) === decodeURIComponent(u.pathname) ? u.pathname : "/";
+    return (u.origin + path).slice(0, 300);
   } catch {
     return null;
   }

@@ -5,7 +5,8 @@ import { outreachSection, scrub } from "../../publisher/outreach.mjs";
 test("scrub blanks addresses and phone numbers but keeps dates, times and counts", () => {
   assert.equal(scrub("550 to owner@example.co.in"), "550 to [address]");
   for (const p of ["+91 98765 43210", "(079) 2345 6789", "9876543210", "079-2345-6789"]) assert.equal(scrub(`call ${p} now`), "call [number] now", p);
-  for (const keep of ["2026-12-21", "2026-12-21T12:30:00.000Z", "Places 104/1000 this month", "6 built, 0 failed"]) assert.equal(scrub(keep), keep);
+  assert.equal(scrub(`${"x".repeat(295)} owner@example.in`).includes("@"), false, "scrubbed before any cut");
+  for (const keep of ["2026-12-21", "2026-12-21T12:30:00.000Z", "2026-12-21 12:30", "2026-12-21 12:30:05", "Places 104/1000 this month", "6 built, 0 failed"]) assert.equal(scrub(keep), keep);
 });
 
 test("the outreach section keeps dates and links, drops what isn't named, and never carries an address", () => {
@@ -17,6 +18,7 @@ test("the outreach section keeps dates and links, drops what isn't named, and ne
     modelsWaitUntil: "not a time",
     rows: [
       { business: "Smile Dental", city: "Rajkot", site: "https://smile.in/", demo: "https://demo.nirmaan.online/abc/", sentOn: "2026-12-21", followUps: 1, response: "Received a response", answered: true, email: "leak@smile.in" },
+      { business: "Q", city: "R", site: "https://q.in/contact?mail=owner@q.in#call-9876543210", demo: "https://demo.nirmaan.online/qqq/", sentOn: "2026-12-21" },
       { business: "B", city: "C", site: "javascript:alert(1)", demo: "https://user:pw@x.in/", sentOn: "soon", response: "<b>hi</b>" },
     ],
   });
@@ -26,7 +28,8 @@ test("the outreach section keeps dates and links, drops what isn't named, and ne
   assert.equal(o.modelsRestingUntil, null);
   assert.equal(o.paused, "a send failed for [address]");
   assert.equal(o.rows[0].site, "https://smile.in/");
-  assert.deepEqual([o.rows[1].site, o.rows[1].demo, o.rows[1].sentOn, o.rows[1].response], [null, "", "", "No response yet"]);
+  assert.equal(o.rows[1].site, "https://q.in/contact", "query and fragment dropped");
+  assert.deepEqual([o.rows[2].site, o.rows[2].demo, o.rows[2].sentOn, o.rows[2].response], [null, "", "", "No response yet"]);
   assert.ok(!JSON.stringify(o).includes("@"));
   assert.ok(!("email" in o.rows[0]));
 });
