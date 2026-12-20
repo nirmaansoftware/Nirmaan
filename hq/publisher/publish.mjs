@@ -510,8 +510,16 @@ const outreach = section(
   "outreach",
   () => {
     if (!existsSync(CFG.outreach)) return null;
-    const d = JSON.parse(readFileSync(CFG.outreach, "utf8"));
-    const str = (v) => (typeof v === "string" ? v.slice(0, 300) : null);
+    let d;
+    try {
+      d = JSON.parse(readFileSync(CFG.outreach, "utf8"));
+    } catch {
+      throw new Error("outreach.json isn't valid JSON"); // never the parser's message: it can quote the file
+    }
+    // Free text (a pause reason, a run summary) could quote an address or a number: blank them.
+    const scrub = (t) => t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[address]").replace(/\+?\d[\d\s-]{8,}\d/g, "[number]");
+    const str = (v) => (typeof v === "string" ? scrub(v.slice(0, 300)) : null);
+    const RESPONSES = ["Received a response", "No response yet", "Asked us to stop", "Email bounced", "Paid"];
     const num = (v) => (Number.isFinite(v) ? v : 0);
     return {
       generatedAt: str(d.generatedAt),
@@ -525,7 +533,7 @@ const outreach = section(
       lastRun: d.lastRun ? { at: str(d.lastRun.at), did: (d.lastRun.did ?? []).slice(0, 8).map(str) } : null,
       rows: (d.rows ?? []).slice(0, 300).map((r) => ({
         business: str(r.business), city: str(r.city), site: str(r.site), demo: str(r.demo), sentOn: str(r.sentOn),
-        followUps: num(r.followUps), response: str(r.response), answered: !!r.answered,
+        followUps: num(r.followUps), response: RESPONSES.includes(r.response) ? r.response : "No response yet", answered: !!r.answered,
       })),
     };
   },

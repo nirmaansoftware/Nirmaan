@@ -1,10 +1,26 @@
 "use client";
 
-import { useSnapshot } from "../_components/Live";
+import { useNow, useSnapshot } from "../_components/Live";
 import { SampleNote } from "../_components/SampleNote";
 
-/** India time "HH:MM" for an ISO moment. */
-const ist = (iso: string | null | undefined) => (iso ? new Date(new Date(iso).getTime() + 5.5 * 3600_000).toISOString().slice(11, 16) : "");
+/** India time "HH:MM" for an ISO moment; "" for a missing or invalid one. */
+const ist = (iso: string | null | undefined, part: "time" | "day" = "time") => {
+  const t = iso ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(t)) return "";
+  const s = new Date(t + 5.5 * 3600_000).toISOString();
+  return part === "day" ? s.slice(0, 10) : s.slice(11, 16);
+};
+
+type Desk = NonNullable<ReturnType<typeof useSnapshot>["outreach"]>;
+
+/** Why the next email is or isn't coming, in the order the sender checks. */
+function sendingLine(o: Desk): string {
+  if (o.paused) return "paused (see above)";
+  if (!o.today.sendingHours) return "outside sending hours (Mon to Sat, 09:00 to 19:00)";
+  if (o.today.sent >= o.today.cap) return `today's ${o.today.cap} sent; more tomorrow`;
+  const next = ist(o.today.nextSendAt);
+  return next ? `next around ${next}` : "waiting for approved emails";
+}
 
 /**
  * Demo-site outreach: the emails we've sent, each business's site and demo, and whether they answered,
@@ -12,6 +28,7 @@ const ist = (iso: string | null | undefined) => (iso ? new Date(new Date(iso).ge
  */
 export function OutreachView() {
   const o = useSnapshot().outreach;
+  const now = useNow(60_000);
   if (!o) {
     return (
       <>
@@ -25,7 +42,9 @@ export function OutreachView() {
       </>
     );
   }
-  const next = o.today.sendingHours && o.today.sent < o.today.cap && o.today.nextSendAt ? `next around ${ist(o.today.nextSendAt)}` : "outside sending hours (Mon to Sat, 09:00 to 19:00)";
+  // The hq publisher keeps running even if the outreach jobs stop: judge the desk by its own time.
+  const age = now - Date.parse(o.generatedAt ?? "");
+  const stale = !Number.isFinite(age) || age > 30 * 60_000 || o.today.day !== ist(new Date(now).toISOString(), "day");
   return (
     <>
       <header className="page-head">
@@ -36,6 +55,12 @@ export function OutreachView() {
       </header>
       <SampleNote />
 
+      {stale && (
+        <section className="panel" aria-label="Outreach data is old">
+          <span className="badge warn">Not updated since {ist(o.generatedAt, "day")} {ist(o.generatedAt)}</span> The Mac&apos;s outreach jobs may have stopped; the numbers below are from then.
+        </section>
+      )}
+
       {o.paused && (
         <section className="panel" aria-label="Sending paused">
           <span className="badge warn">Sending is paused</span> {o.paused}
@@ -44,7 +69,7 @@ export function OutreachView() {
 
       <section className="stats" aria-label="Today">
         <div className="stat">
-          <span className="label">Sent today</span>
+          <span className="label">{stale ? `Sent on ${o.today.day}` : "Sent today"}</span>
           <b>
             {o.today.sent} of {o.today.cap}
           </b>
@@ -70,7 +95,7 @@ export function OutreachView() {
         </div>
         <dl className="dl">
           <dt>Sending</dt>
-          <dd>{next}</dd>
+          <dd>{stale ? "unknown (data is old)" : sendingLine(o)}</dd>
           <dt>Being made</dt>
           <dd>
             {o.queue.ready} ready (aim {o.queue.target}), {o.queue.researched} researched, {o.queue.qualified} found
