@@ -68,6 +68,7 @@ test("redacts OpenRouter, OpenAI project, Groq and Google API keys", () => {
     fake("sk-proj-", "Abc_def-0123456789ABCDEFGHIJ"),
     fake("gsk_", "abcdefghijklmnopqrstuvwxyz012345"),
     fake("AIza", "SyA0123456789abcdefghijklmnopqrstuv"),
+    fake("AQ.", "Ab8RN6abcdefghijklmnopqrstuvwxyz0123456789"),
   ];
   for (const key of keys) {
     const result = redactSecrets(`key: ${key} end`);
