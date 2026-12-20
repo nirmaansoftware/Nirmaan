@@ -34,6 +34,7 @@ test("ollama: calls the local endpoint with no key, sends system and user messag
   const sent = JSON.parse(String(captured.init?.body));
   assert.equal(sent.model, "qwen3.5:4b");
   assert.equal(sent.max_tokens, 100);
+  assert.equal(sent.reasoning_effort, "none");
   assert.deepEqual(sent.messages, [
     { role: "system", content: "be brief" },
     { role: "user", content: "hello" },
@@ -119,6 +120,26 @@ test("an unreachable Ollama says how to start it", async () => {
 test("an empty answer is an error, not an empty success", async () => {
   const provider = new OpenAICompatibleProvider("ollama", { env: {}, fetch: fakeFetch({ choices: [{ message: { content: null } }] }) });
   await assert.rejects(provider.complete(REQUEST), /returned no text/);
+});
+
+test("reasoning effort: OLLAMA_REASONING_EFFORT overrides, \"model\" sends none, other endpoints send none by default", async () => {
+  const sentBody = async (endpoint: "ollama" | "groq", env: Record<string, string>) => {
+    const captured: Captured = {};
+    await new OpenAICompatibleProvider(endpoint, { env, fetch: fakeFetch(OK, 200, captured) }).complete(REQUEST);
+    return JSON.parse(String(captured.init?.body));
+  };
+  assert.equal((await sentBody("ollama", { OLLAMA_REASONING_EFFORT: "low" })).reasoning_effort, "low");
+  assert.equal("reasoning_effort" in (await sentBody("ollama", { OLLAMA_REASONING_EFFORT: "model" })), false);
+  assert.equal("reasoning_effort" in (await sentBody("groq", { GROQ_API_KEY: "k" })), false);
+  assert.equal((await sentBody("groq", { GROQ_API_KEY: "k", GROQ_REASONING_EFFORT: "high" })).reasoning_effort, "high");
+});
+
+test("an empty answer cut off by the token limit says the model ran out of tokens", async () => {
+  const provider = new OpenAICompatibleProvider("ollama", {
+    env: {},
+    fetch: fakeFetch({ choices: [{ finish_reason: "length", message: { content: "" } }] }),
+  });
+  await assert.rejects(provider.complete(REQUEST), /used all 100 tokens before answering/);
 });
 
 test("content given as parts is joined into one text", async () => {

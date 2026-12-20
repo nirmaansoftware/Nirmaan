@@ -62,5 +62,12 @@ AGENCY_OS_MODEL_CLASSIFICATION_PROVIDER=ollama
 AGENCY_OS_MODEL_CLASSIFICATION_ID=qwen3.5:4b
 ```
 
-Ollama setup: `brew install ollama`, `ollama serve`, then `ollama pull qwen3.5:4b`.
+Ollama setup: `brew install ollama`, `brew services start ollama`, then `ollama pull qwen3.5:4b`.
+
+**Thinking.** Ollama gets `reasoning_effort: none` by default: Qwen3.5 4B answered a
+one-word classification in 2 tokens (2 s) without thinking and 466 with it. Set
+`OLLAMA_REASONING_EFFORT` (`low`, `medium`, `high`, or `model` to leave it to the model)
+for harder work. Other endpoints send nothing unless `<ENDPOINT>_REASONING_EFFORT` is
+set, e.g. `GROQ_REASONING_EFFORT=high`. An empty reply cut off by the token limit
+says so in the error.
 Free model lists change weekly; check https://openrouter.ai/collections/free-models.

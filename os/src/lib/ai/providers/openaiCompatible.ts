@@ -30,6 +30,8 @@ interface EndpointSpec {
   /** True when every call costs money (refused without AGENCY_OS_ALLOW_PAID_MODELS=1). */
   alwaysPaid?: boolean;
   timeoutMs: number;
+  /** reasoning_effort sent when <ENDPOINT>_REASONING_EFFORT is unset; undefined sends none (the model's own default). */
+  defaultReasoningEffort?: string;
 }
 
 export const ENDPOINTS: Record<OpenAICompatibleEndpoint, EndpointSpec> = {
@@ -41,8 +43,11 @@ export const ENDPOINTS: Record<OpenAICompatibleEndpoint, EndpointSpec> = {
     urlEnv: "GEMINI_BASE_URL",
     timeoutMs: 180_000,
   },
-  // A small model on an 8 GB laptop can take minutes for a long answer.
-  ollama: { baseUrl: "http://localhost:11434/v1", urlEnv: "OLLAMA_BASE_URL", timeoutMs: 600_000 },
+  // A small model on an 8 GB laptop can take minutes for a long answer, and a
+  // thinking model (Qwen3.5) spends hundreds of tokens reasoning before a
+  // one-word reply, so thinking is off unless OLLAMA_REASONING_EFFORT says
+  // otherwise (measured 2026-12-20: 466 tokens with, 2 without, same answer).
+  ollama: { baseUrl: "http://localhost:11434/v1", urlEnv: "OLLAMA_BASE_URL", timeoutMs: 600_000, defaultReasoningEffort: "none" },
   openai: { baseUrl: "https://api.openai.com/v1", keyEnv: "OPENAI_API_KEY", urlEnv: "OPENAI_BASE_URL", alwaysPaid: true, timeoutMs: 180_000 },
 };
 
@@ -69,7 +74,7 @@ type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
 interface ChatCompletionResponse {
   model?: string;
-  choices?: { message?: { content?: string | { type?: string; text?: string }[] | null } }[];
+  choices?: { finish_reason?: string; message?: { content?: string | { type?: string; text?: string }[] | null } }[];
   usage?: {
     prompt_tokens?: number;
     completion_tokens?: number;
@@ -111,6 +116,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
   private fetchFn: FetchLike;
   private timeoutMs: number;
   private env: EnvVars;
+  private reasoningEffort?: string;
 
   constructor(
     private endpoint: OpenAICompatibleEndpoint,
@@ -122,6 +128,9 @@ export class OpenAICompatibleProvider implements ModelProvider {
     this.baseUrl = (this.env[spec.urlEnv] || spec.baseUrl).replace(/\/+$/, "");
     this.fetchFn = options.fetch ?? fetch;
     this.timeoutMs = options.timeoutMs ?? spec.timeoutMs;
+    // "model" means send nothing and let the model decide.
+    const effort = this.env[`${endpoint.toUpperCase()}_REASONING_EFFORT`] ?? spec.defaultReasoningEffort;
+    this.reasoningEffort = effort && effort !== "model" ? effort : undefined;
     if (spec.keyEnv) {
       const key = this.env[spec.keyEnv];
       if (!key) {
@@ -146,6 +155,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
         { role: "user", content: req.userPrompt },
       ],
     };
+    if (this.reasoningEffort) body.reasoning_effort = this.reasoningEffort;
     // Ask OpenRouter to report the real cost of each call.
     if (this.endpoint === "openrouter") body.usage = { include: true };
 
@@ -170,9 +180,14 @@ export class OpenAICompatibleProvider implements ModelProvider {
     }
 
     const data = (await response.json()) as ChatCompletionResponse;
-    const text = messageText(data.choices?.[0]?.message?.content);
+    const choice = data.choices?.[0];
+    const text = messageText(choice?.message?.content);
     if (!text) {
-      throw new Error(`The "${this.endpoint}" provider returned no text for model "${req.model}".`);
+      const why =
+        choice?.finish_reason === "length"
+          ? ` It used all ${req.maxTokens} tokens before answering (a thinking model reasons first): raise maxTokens or lower ${this.endpoint.toUpperCase()}_REASONING_EFFORT.`
+          : "";
+      throw new Error(`The "${this.endpoint}" provider returned no text for model "${req.model}".${why}`);
     }
 
     const result: CompletionResult = {
