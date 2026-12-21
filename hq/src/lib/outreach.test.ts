@@ -52,4 +52,6 @@ test("model shares cross as percentages and call counts only, with known names",
   assert.equal(o.models?.since, "2026-12-21T03:00:00.000Z");
   assert.ok(!/tokens|cost|@/i.test(JSON.stringify(o.models)));
   assert.equal(outreachSection({}).models, null);
+  const two = outreachSection({ models: { today: { models: [{ model: "gpt-x", calls: 1, tokenShare: 10, planShare: 5 }, { model: "groq-y", calls: 2, tokenShare: 20, planShare: 7.5 }] } } });
+  assert.deepEqual(two.models?.today.models, [{ model: "other", calls: 3, share: 30, planShare: 12.5 }], "one row per name");
 });

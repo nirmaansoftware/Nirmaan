@@ -40,10 +40,21 @@ const pct = (v) => (Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v 
 const family = (v) => (MODELS.includes(v) ? v : "other");
 const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
 /** Per-model shares as percentages and call counts only: the desk's raw token and price figures stay on the Mac. */
+/** Rows that land on the same name (two unknown models both become "other") are added together. */
+const merge = (rows, key, fields) => {
+  const out = new Map();
+  for (const r of rows) {
+    const k = key(r);
+    const have = out.get(k);
+    if (!have) out.set(k, r);
+    else for (const f of fields) have[f] = f === "calls" ? have[f] + r[f] : pct(have[f] + r[f]);
+  }
+  return [...out.values()];
+};
 const shares = (s) => ({
   calls: num(s?.calls),
-  models: list(s?.models, 8).map((m) => ({ model: family(m?.model), calls: num(m?.calls), share: pct(m?.tokenShare), planShare: pct(m?.planShare) })),
-  stages: list(s?.stages, 12).map((x) => ({ stage: STAGES.includes(x?.stage) ? x.stage : "other", model: family(x?.model), planShare: pct(x?.planShare) })),
+  models: merge(list(s?.models, 8).map((m) => ({ model: family(m?.model), calls: num(m?.calls), share: pct(m?.tokenShare), planShare: pct(m?.planShare) })), (m) => m.model, ["calls", "share", "planShare"]),
+  stages: merge(list(s?.stages, 12).map((x) => ({ stage: STAGES.includes(x?.stage) ? x.stage : "other", model: family(x?.model), planShare: pct(x?.planShare) })), (x) => `${x.stage}|${x.model}`, ["planShare"]),
 });
 
 export function outreachSection(d) {
