@@ -25,17 +25,23 @@ function sendingLine(o: Desk): string {
 const modelName = (m: string) => m[0].toUpperCase() + m.slice(1);
 
 /** Which Claude models the pipeline ran: share of tokens and share of plan use, today and the last 7 days. */
-function ModelsPanel({ m }: { m: NonNullable<Desk["models"]> }) {
+function ModelsPanel({ m, day, stale }: { m: NonNullable<Desk["models"]>; day: string; stale: boolean }) {
+  // When the desk is old, "today" is the desk's own day: say which day, as the summary above does.
+  const today = stale ? `on ${day}` : "today";
   const week = (model: string) => m.week.models.find((w) => w.model === model);
   const weekOnly = m.week.models.filter((w) => !m.today.models.some((t) => t.model === w.model));
   return (
     <section className="panel" aria-labelledby="out-models">
       <div className="panel-head">
         <h2 id="out-models">Models</h2>
-        <span className="muted">{m.today.calls} calls today</span>
+        <span className="muted">
+          {m.today.calls} calls {today}
+        </span>
       </div>
-      {m.week.calls === 0 ? (
-        <p className="empty">No model calls recorded yet. The next pipeline run starts the record.</p>
+      {m.week.calls === 0 && m.today.calls === 0 ? (
+        <p className="empty">
+          {m.since ? "No model calls in the last 7 days." : "No model calls recorded yet. The next pipeline run starts the record."}
+        </p>
       ) : (
         <>
           <div className="table-wrap">
@@ -43,7 +49,7 @@ function ModelsPanel({ m }: { m: NonNullable<Desk["models"]> }) {
               <thead>
                 <tr>
                   <th>Model</th>
-                  <th className="num">Calls today</th>
+                  <th className="num">Calls {today}</th>
                   <th className="num">Share of tokens</th>
                   <th className="num">Share of plan use</th>
                   <th className="num">Plan use, last 7 days</th>
@@ -77,7 +83,7 @@ function ModelsPanel({ m }: { m: NonNullable<Desk["models"]> }) {
           </div>
           <p className="muted">
             Plan use weighs each call by what it would cost on the API, so one Opus token counts far more than one Haiku token.
-            {m.today.stages.length > 0 && ` Today by step: ${m.today.stages.map((s) => `${s.stage} (${modelName(s.model)}) ${s.planShare}%`).join(", ")}.`}
+            {m.today.stages.length > 0 && ` ${stale ? `On ${day}` : "Today"} by step: ${m.today.stages.map((s) => `${s.stage} (${modelName(s.model)}) ${s.planShare}%`).join(", ")}.`}
             {m.since && ` Recorded since ${ist(m.since, "day")}.`}
           </p>
         </>
@@ -179,7 +185,7 @@ export function OutreachView() {
         </dl>
       </section>
 
-      {o.models && <ModelsPanel m={o.models} />}
+      {o.models && <ModelsPanel m={o.models} day={o.today.day} stale={stale} />}
 
       <section className="panel" aria-labelledby="out-sent">
         <div className="panel-head">
