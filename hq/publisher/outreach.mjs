@@ -34,6 +34,29 @@ const link = (v) => {
   }
 };
 
+const MODELS = ["fable", "opus", "sonnet", "haiku"];
+const STAGES = ["research", "build", "review", "pipeline"];
+const pct = (v) => (Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v * 10) / 10)) : 0);
+const family = (v) => (MODELS.includes(v) ? v : "other");
+const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+/** Per-model shares as percentages and call counts only: the desk's raw token and price figures stay on the Mac. */
+/** Rows that land on the same name (two unknown models both become "other") are added together. */
+const merge = (rows, key, fields) => {
+  const out = new Map();
+  for (const r of rows) {
+    const k = key(r);
+    const have = out.get(k);
+    if (!have) out.set(k, r);
+    else for (const f of fields) have[f] = f === "calls" ? have[f] + r[f] : pct(have[f] + r[f]);
+  }
+  return [...out.values()];
+};
+const shares = (s) => ({
+  calls: num(s?.calls),
+  models: merge(list(s?.models, 8).map((m) => ({ model: family(m?.model), calls: num(m?.calls), share: pct(m?.tokenShare), planShare: pct(m?.planShare) })), (m) => m.model, ["calls", "share", "planShare"]),
+  stages: merge(list(s?.stages, 12).map((x) => ({ stage: STAGES.includes(x?.stage) ? x.stage : "other", model: family(x?.model), planShare: pct(x?.planShare) })), (x) => `${x.stage}|${x.model}`, ["planShare"]),
+});
+
 export function outreachSection(d) {
   return {
     generatedAt: time(d.generatedAt),
@@ -44,6 +67,7 @@ export function outreachSection(d) {
     queue: { ready: num(d.queue?.ready), target: num(d.queue?.target), researched: num(d.queue?.researched), qualified: num(d.queue?.qualified) },
     searches: { used: num(d.places?.usedMonth), allowance: num(d.places?.monthly) },
     modelsRestingUntil: time(d.modelsWaitUntil),
+    models: d.models ? { since: time(d.models.since), today: shares(d.models.today), week: shares(d.models.week) } : null,
     lastRun: d.lastRun ? { at: time(d.lastRun.at), did: (Array.isArray(d.lastRun.did) ? d.lastRun.did : []).slice(0, 8).map((x) => text(x) ?? "") } : null,
     rows: (Array.isArray(d.rows) ? d.rows : []).slice(0, 300).map((r) => ({
       business: text(r.business, 120) ?? "",

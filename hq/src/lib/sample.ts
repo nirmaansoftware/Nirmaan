@@ -123,6 +123,32 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
       queue: { ready: 41, target: 60, researched: 9, qualified: 22 },
       searches: { used: 240, allowance: 1000 },
       modelsRestingUntil: null,
+      models: {
+        since: t(60 * 30),
+        today: {
+          calls: 64,
+          models: [
+            { model: "opus", calls: 18, share: 34.2, planShare: 71.5 },
+            { model: "sonnet", calls: 6, share: 5.1, planShare: 6.4 },
+            { model: "haiku", calls: 40, share: 60.7, planShare: 22.1 },
+          ],
+          stages: [
+            { stage: "build", model: "opus", planShare: 38.0 },
+            { stage: "review", model: "opus", planShare: 33.5 },
+            { stage: "research", model: "haiku", planShare: 22.1 },
+            { stage: "build", model: "sonnet", planShare: 6.4 },
+          ],
+        },
+        week: {
+          calls: 410,
+          models: [
+            { model: "opus", calls: 121, share: 36.0, planShare: 73.0 },
+            { model: "sonnet", calls: 40, share: 5.0, planShare: 6.0 },
+            { model: "haiku", calls: 249, share: 59.0, planShare: 21.0 },
+          ],
+          stages: [],
+        },
+      },
       lastRun: { at: t(20), did: ["build: 6 built, 0 failed", "find: 15 searches, 4 qualified"] },
       rows: [
         { business: "Sample Dental Care", city: "Vadodara", site: "https://example.com", demo: "https://demo.nirmaan.online/sample0001/", sentOn: day, followUps: 0, response: "Received a response", answered: true },
