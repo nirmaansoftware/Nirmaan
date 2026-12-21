@@ -33,3 +33,23 @@ test("the outreach section keeps dates and links, drops what isn't named, and ne
   assert.ok(!JSON.stringify(o).includes("@"));
   assert.ok(!("email" in o.rows[0]));
 });
+
+test("model shares cross as percentages and call counts only, with known names", () => {
+  const o = outreachSection({
+    models: {
+      since: "2026-12-21T03:00:00.000Z",
+      today: {
+        calls: 3,
+        models: [{ model: "opus", calls: 2, tokens: 4000, tokenShare: 40, planShare: 88.94, costUsd: 0.08 }, { model: "gpt-x", calls: 1, tokenShare: 60, planShare: 150 }],
+        stages: [{ stage: "review", model: "opus", planShare: 33.3 }, { stage: "owner@x.in", model: "haiku", planShare: -4 }],
+      },
+      week: { calls: "many" },
+    },
+  });
+  assert.deepEqual(o.models?.today.models, [{ model: "opus", calls: 2, share: 40, planShare: 88.9 }, { model: "other", calls: 1, share: 60, planShare: 100 }]);
+  assert.deepEqual(o.models?.today.stages, [{ stage: "review", model: "opus", planShare: 33.3 }, { stage: "other", model: "haiku", planShare: 0 }]);
+  assert.deepEqual(o.models?.week, { calls: 0, models: [], stages: [] });
+  assert.equal(o.models?.since, "2026-12-21T03:00:00.000Z");
+  assert.ok(!/tokens|cost|@/i.test(JSON.stringify(o.models)));
+  assert.equal(outreachSection({}).models, null);
+});

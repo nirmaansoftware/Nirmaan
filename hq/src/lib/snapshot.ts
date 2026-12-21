@@ -173,6 +173,20 @@ export interface OutreachRow {
   answered: boolean;
 }
 
+/** One model's part of the outreach pipeline's Claude use: share = of tokens, planShare = of plan use (API-price weighted), both in %. */
+export interface OutreachModelShare {
+  model: ModelFamily;
+  calls: number;
+  share: number;
+  planShare: number;
+}
+
+export interface OutreachModelPeriod {
+  calls: number;
+  models: OutreachModelShare[];
+  stages: { stage: string; model: ModelFamily; planShare: number }[];
+}
+
 export interface Outreach {
   generatedAt: string;
   today: { day: string; sent: number; cap: number; nextSendAt: string | null; sendingHours: boolean };
@@ -186,6 +200,8 @@ export interface Outreach {
   searches: { used: number; allowance: number };
   /** Set while the Claude plan is at its limit and the pipeline waits for the reset. */
   modelsRestingUntil: string | null;
+  /** Which Claude models the pipeline used, today (India time) and the last 7 days; null before the desk records it. */
+  models: { since: string | null; today: OutreachModelPeriod; week: OutreachModelPeriod } | null;
   lastRun: { at: string; did: string[] } | null;
   rows: OutreachRow[];
 }

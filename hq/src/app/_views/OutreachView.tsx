@@ -22,6 +22,70 @@ function sendingLine(o: Desk): string {
   return next ? `next around ${next}` : "waiting for approved emails";
 }
 
+const modelName = (m: string) => m[0].toUpperCase() + m.slice(1);
+
+/** Which Claude models the pipeline ran: share of tokens and share of plan use, today and the last 7 days. */
+function ModelsPanel({ m }: { m: NonNullable<Desk["models"]> }) {
+  const week = (model: string) => m.week.models.find((w) => w.model === model);
+  const weekOnly = m.week.models.filter((w) => !m.today.models.some((t) => t.model === w.model));
+  return (
+    <section className="panel" aria-labelledby="out-models">
+      <div className="panel-head">
+        <h2 id="out-models">Models</h2>
+        <span className="muted">{m.today.calls} calls today</span>
+      </div>
+      {m.week.calls === 0 ? (
+        <p className="empty">No model calls recorded yet. The next pipeline run starts the record.</p>
+      ) : (
+        <>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th className="num">Calls today</th>
+                  <th className="num">Share of tokens</th>
+                  <th className="num">Share of plan use</th>
+                  <th className="num">Plan use, last 7 days</th>
+                </tr>
+              </thead>
+              <tbody>
+                {m.today.models.map((x) => (
+                  <tr key={x.model}>
+                    <td>{modelName(x.model)}</td>
+                    <td className="mono num">{x.calls}</td>
+                    <td className="mono num">{x.share}%</td>
+                    <td className="mono num">
+                      <b>{x.planShare}%</b>
+                    </td>
+                    <td className="mono num">{week(x.model) ? `${week(x.model)!.planShare}% (${week(x.model)!.calls} calls)` : "–"}</td>
+                  </tr>
+                ))}
+                {weekOnly.map((w) => (
+                  <tr key={w.model}>
+                    <td>{modelName(w.model)}</td>
+                    <td className="mono num">0</td>
+                    <td className="mono num">–</td>
+                    <td className="mono num">–</td>
+                    <td className="mono num">
+                      {w.planShare}% ({w.calls} calls)
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted">
+            Plan use weighs each call by what it would cost on the API, so one Opus token counts far more than one Haiku token.
+            {m.today.stages.length > 0 && ` Today by step: ${m.today.stages.map((s) => `${s.stage} (${modelName(s.model)}) ${s.planShare}%`).join(", ")}.`}
+            {m.since && ` Recorded since ${ist(m.since, "day")}.`}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 /**
  * Demo-site outreach: the emails we've sent, each business's site and demo, and whether they answered,
  * with one short status of today's sending and the limits. Email addresses stay on the Mac's own desk.
@@ -114,6 +178,8 @@ export function OutreachView() {
           )}
         </dl>
       </section>
+
+      {o.models && <ModelsPanel m={o.models} />}
 
       <section className="panel" aria-labelledby="out-sent">
         <div className="panel-head">
