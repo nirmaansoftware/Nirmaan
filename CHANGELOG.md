@@ -5,7 +5,7 @@
 - Small labels in `website/src/static/styles.css` (breadcrumbs, eyebrows,
   footer headings, card links, the small text in the demo screens) were 11 or
   12 px and hard to read on a phone. No size declared there is now below
-  `0.8125rem` (13 px), and CI checks it.
+  `0.8125rem` (13 px).
 - One exception: where the home page's scroll demo is pinned on a short
   screen, `site.js` zooms the whole scene to fit (down to 0.72), so its text
   can draw smaller.

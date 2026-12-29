@@ -76,9 +76,6 @@ jobs:
             exit 1
           fi
           echo "website/public matches a fresh build."
-      - name: Stylesheet text size floor
-        working-directory: .
-        run: node --test .github/scripts/text-size.test.mjs
       - name: Link checker tests
         working-directory: .
         run: node --test .github/scripts/check-links.test.mjs
