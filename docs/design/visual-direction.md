@@ -150,7 +150,7 @@ Three self-hosted variable fonts (css:20-22), preloaded (base.njk:85-87),
 | `--fs-lede` | `clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem)` |
 | `--fs-body` | `1.0625rem` (17 px), line-height 1.6 (css:119-120) |
 | `--fs-small` | `0.9375rem` |
-| `--fs-mono` | `0.75rem` |
+| `--fs-mono` | `0.8125rem` |
 
 Voice of each style:
 

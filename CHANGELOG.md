@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29: Website: no text under 13 px
+
+- Small labels in `website/src/static/styles.css` (breadcrumbs, eyebrows,
+  footer headings, card links, the small text in the demo screens) were 11 or
+  12 px and hard to read on a phone. Their floor is now `0.8125rem` (13 px).
+
 ## 2026-10-19: The ruleset does not require up-to-date branches
 
 - The ruleset "main: two keys" has `strict_required_status_checks_policy`
