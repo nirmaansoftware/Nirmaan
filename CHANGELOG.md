@@ -1,10 +1,15 @@
 # Changelog
 
-## 2026-12-29: Website: no text under 13 px
+## 2026-12-29: Website: small labels are at least 13 px
 
 - Small labels in `website/src/static/styles.css` (breadcrumbs, eyebrows,
   footer headings, card links, the small text in the demo screens) were 11 or
-  12 px and hard to read on a phone. Their floor is now `0.8125rem` (13 px).
+  12 px and hard to read on a phone. No size declared there is now below
+  `0.8125rem` (13 px), and CI checks it.
+- One exception: where the home page's scroll demo is pinned on a short
+  screen, `site.js` zooms the whole scene to fit (down to 0.72), so its text
+  can draw smaller.
+- The home page and contact page no longer scroll sideways at 320 px.
 
 ## 2026-10-19: The ruleset does not require up-to-date branches
 
