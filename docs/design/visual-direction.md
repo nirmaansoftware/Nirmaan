@@ -150,7 +150,7 @@ Three self-hosted variable fonts (css:20-22), preloaded (base.njk:85-87),
 | `--fs-lede` | `clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem)` |
 | `--fs-body` | `1.0625rem` (17 px), line-height 1.6 (css:119-120) |
 | `--fs-small` | `0.9375rem` |
-| `--fs-mono` | `0.75rem` |
+| `--fs-mono` | `0.8125rem` |
 
 Voice of each style:
 
@@ -321,7 +321,7 @@ None open. The five gaps recorded on 2026-10-17 were fixed on 2026-10-18:
 
 1. Journey stamps were dimmed to 55% opacity before being reached (2.1:1 in
    light, 2.5:1 in dark), and `.stamp--approve::after` to 75% (3.0:1 in
-   light). Both opacities are removed; unreached stamps only scale.
+   light). Both opacities are removed; unreached stamps only move.
 2. `--ink-3` on `--paper-2` in light was 4.4:1. Light `--ink-3` is now
    `#62625C` (5.0:1 on `--paper-2`).
 3. The ratio comments in the token block were wrong. They now match
