@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29: CI checks the 13 px text floor
+
+- The website workflow fails when `website/src/static/styles.css` declares a
+  font size in `rem` or `px` below `0.8125rem`. It does not read `em` or `%`
+  sizes, and it does not measure rendered widths.
+
 ## 2026-12-29: Website: small labels are at least 13 px
 
 - Small labels in `website/src/static/styles.css` (breadcrumbs, eyebrows,
