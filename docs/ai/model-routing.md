@@ -80,7 +80,7 @@ owner's own ChatGPT and Codex use; keep it for work worth it. The plan's model l
 research refuses them; keep `research` on Claude.
 
 **Defaults stay on Claude** except `fit_check` (above). Move another task type only
-after trying the model on real work of that type. The examples below need Ollama installed, which the founder's Mac no longer has:
+after trying the model on real work of that type. The first example needs Ollama installed, which the founder's Mac no longer has. The second needs only the OpenRouter key:
 
 ```sh
 cd os
