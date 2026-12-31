@@ -3,9 +3,10 @@
 > Updated 2026-12-31: the Claude versions below are the ones Claude Code ran in
 > the last week (Opus 5.6, Sonnet 5.6), and Ollama is no longer installed on the
 > founder's Mac. Evidence: [2026-12-31-model-status-check.md](2026-12-31-model-status-check.md).
-> The OS router (`os/src/lib/ai/router.ts`) pins different IDs (claude-sonnet-5,
-> claude-opus-5, claude-haiku-4-5-20251001, fallback claude-sonnet-5-5); that is
-> not changed here. The fit-check results keep the versions they were run on.
+> The OS router (`os/src/lib/ai/router.ts`) pins the same versions (claude-opus-5-6,
+> claude-sonnet-5-6, claude-haiku-5-5), except the fit-check fallback, which stays
+> claude-sonnet-5-5 until Sonnet 5.6 passes the fit-check eval. The fit-check results
+> keep the versions they were run on.
 
 Goal: the best code and answers Nirmaan can get, while running out of plan
 limits rarely. Quality is the constraint, budget is the thing we optimise.
@@ -17,7 +18,7 @@ from pools we already pay for or that are free, after a test proves parity.**
 
 | Pool | Models | Limit shape | Best at |
 |---|---|---|---|
-| Claude plan (`claude-code-cli`, Claude Code) | Fable 5.2 (access not confirmed), Opus 5.6, Sonnet 5.6, Haiku 5.5 (Claude Code's versions; the OS router pins other IDs, see the note at the top) | 5-hour and weekly limits | orchestration, hard code, architecture, careful writing |
+| Claude plan (`claude-code-cli`, Claude Code) | Fable 5.2 (access not confirmed), Opus 5.6, Sonnet 5.6, Haiku 5.5 (the OS router pins the same versions, see the note at the top) | 5-hour and weekly limits | orchestration, hard code, architecture, careful writing |
 | ChatGPT Plus (`codex-cli`, Codex CLI) | GPT-6.3 Astra, 6.2 Sol, 6.1 Terra, 6 Luna | its own limits, shared with personal ChatGPT | a second top coder and an independent reviewer |
 | Groq (free) | gpt-oss-120b/20b, Qwen3.8 27B | ~1,000 requests/day per model | fast, cheap, structured jobs |
 | OpenRouter (free, key capped at $0) | GLM-5.3, Nemotron 3 Ultra, Gemma 4, 11 more | **50 free requests a day** in total, models come and go | occasional second opinions, not volume |
