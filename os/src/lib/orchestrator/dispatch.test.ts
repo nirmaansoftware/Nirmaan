@@ -13,7 +13,7 @@ import type { ModelProvider, CompletionResult } from "@/lib/ai/providers/types";
 function realCostProvider(text: string, costUsd: number): ModelProvider {
   return {
     async complete(): Promise<CompletionResult> {
-      return { text, provider: "fake-real-cost-provider", model: "claude-sonnet-5", costUsd };
+      return { text, provider: "fake-real-cost-provider", model: "claude-sonnet-5-6", costUsd };
     },
   };
 }
@@ -107,6 +107,7 @@ test("dispatchTask computes a real cost estimate and logs it when the provider r
 
   const { project, task } = await seedTestProject("business-analyst");
   try {
+    // Priced model id: claude-sonnet-5 has a price in pricing.ts; the 5.6 ids do not yet.
     const provider = new MockProvider(READY_RESPONSE, { inputTokens: 1_000_000, outputTokens: 1_000_000 }, "claude-sonnet-5");
     const result = await dispatchTask(task.id, { provider });
 
@@ -131,7 +132,7 @@ test("dispatchTask records cache-read and cache-creation tokens in the AiUsage r
   const { project, task } = await seedTestProject("business-analyst");
   try {
     const usage = { inputTokens: 4, outputTokens: 812, cacheReadInputTokens: 218_769, cacheCreationInputTokens: 12_480 };
-    await dispatchTask(task.id, { provider: new MockProvider(READY_RESPONSE, usage, "claude-sonnet-5") });
+    await dispatchTask(task.id, { provider: new MockProvider(READY_RESPONSE, usage, "claude-sonnet-5-6") });
 
     const row = await prisma.aiUsage.findFirstOrThrow({ where: { projectId: project.id, success: true } });
     assert.equal(row.inputTokens, 4);
@@ -211,7 +212,7 @@ test("dispatchTask upgrades the model when the task description reads as more co
   const project = await seedFixtureProject();
   const task = await seedFixtureTask(
     project.id,
-    "business-analyst", // baseline task type "requirements" -> claude-sonnet-5
+    "business-analyst", // baseline task type "requirements" -> claude-sonnet-5-6
     "Design the multi-tenant requirements",
     "This needs a multi-tenant architecture with SSO, an audit trail, and SOC 2 compliance, migrating off the legacy system with high availability across multi-region deployments."
   );
@@ -219,11 +220,11 @@ test("dispatchTask upgrades the model when the task description reads as more co
     const { provider, requestedModels } = capturingProvider(READY_RESPONSE);
     const result = await dispatchTask(task.id, { provider });
 
-    assert.equal(result.model, "claude-opus-5");
-    assert.deepEqual(requestedModels, ["claude-opus-5"]);
+    assert.equal(result.model, "claude-opus-5-6");
+    assert.deepEqual(requestedModels, ["claude-opus-5-6"]);
 
     const events = await prisma.event.findMany({ where: { projectId: project.id } });
-    assert.ok(events.some((e) => e.message.includes("Complexity heuristic: up-tiered claude-sonnet-5 -> claude-opus-5")));
+    assert.ok(events.some((e) => e.message.includes("Complexity heuristic: up-tiered claude-sonnet-5-6 -> claude-opus-5-6")));
   } finally {
     await cleanupFixtureProject(project.id);
     fs.rmSync(tmpProjectsRoot, { recursive: true, force: true });
@@ -240,7 +241,7 @@ test("dispatchTask downgrades the model when the task description reads as simpl
   const project = await seedFixtureProject();
   const task = await seedFixtureTask(
     project.id,
-    "business-analyst", // baseline task type "requirements" -> claude-sonnet-5
+    "business-analyst", // baseline task type "requirements" -> claude-sonnet-5-6
     "Write the requirements",
     "Just a simple one-page static site, no backend, no database, no CMS needed."
   );
@@ -248,8 +249,8 @@ test("dispatchTask downgrades the model when the task description reads as simpl
     const { provider, requestedModels } = capturingProvider(READY_RESPONSE);
     const result = await dispatchTask(task.id, { provider });
 
-    assert.equal(result.model, "claude-haiku-4-5-20251001");
-    assert.deepEqual(requestedModels, ["claude-haiku-4-5-20251001"]);
+    assert.equal(result.model, "claude-haiku-5-5");
+    assert.deepEqual(requestedModels, ["claude-haiku-5-5"]);
   } finally {
     await cleanupFixtureProject(project.id);
     fs.rmSync(tmpProjectsRoot, { recursive: true, force: true });
@@ -275,8 +276,8 @@ test("AGENCY_OS_DISABLE_COMPLEXITY_ROUTING=1 turns the heuristic off entirely, e
     const { provider, requestedModels } = capturingProvider(READY_RESPONSE);
     const result = await dispatchTask(task.id, { provider });
 
-    assert.equal(result.model, "claude-sonnet-5", "should stay at the unadjusted baseline with the kill switch on");
-    assert.deepEqual(requestedModels, ["claude-sonnet-5"]);
+    assert.equal(result.model, "claude-sonnet-5-6", "should stay at the unadjusted baseline with the kill switch on");
+    assert.deepEqual(requestedModels, ["claude-sonnet-5-6"]);
 
     const events = await prisma.event.findMany({ where: { projectId: project.id } });
     assert.ok(!events.some((e) => e.message.includes("Complexity heuristic")));

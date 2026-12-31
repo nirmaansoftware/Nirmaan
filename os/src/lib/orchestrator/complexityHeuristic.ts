@@ -100,7 +100,7 @@ export function estimateComplexity(text: string): ComplexityEstimate {
 }
 
 /** Cheapest-to-most-capable order for the models this system actually routes to. */
-export const MODEL_TIERS = ["claude-haiku-4-5-20251001", "claude-sonnet-5", "claude-opus-5"];
+export const MODEL_TIERS = ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"];
 
 /**
  * Steps a model id one tier up/down/unchanged. A model this system

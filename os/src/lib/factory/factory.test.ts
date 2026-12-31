@@ -123,6 +123,7 @@ test("orchestrator: needs a budget, respects dependencies, stops at the budget a
     await setAiBudget(FOUNDER, project.id, 1);
 
     // A priced mock run costs something; a $1 budget allows the first and then stops.
+    // Priced model id: claude-sonnet-5 has a price in pricing.ts; the 5.6 ids do not yet.
     const priced = new MockProvider(undefined, { inputTokens: 200_000, outputTokens: 40_000 }, "claude-sonnet-5");
     const r = await runReadyTasks(FOUNDER, project.id, { maxTasks: 5, provider: priced });
     assert.equal(r.dispatched[0].taskId, first.id);
@@ -153,7 +154,7 @@ test("criticality routing: critical agents are never down-tiered and always get 
     const requested: string[] = [];
     const recording = { complete: async (req: { model: string }) => { requested.push(req.model); return new MockProvider().complete(req as never); } };
     const r = await dispatchTask(task.id, { provider: recording });
-    assert.equal(requested[0], "claude-opus-5", "stays on the architecture tier despite a 'simple' description");
+    assert.equal(requested[0], "claude-opus-5-6", "stays on the architecture tier despite a 'simple' description");
     assert.equal(r.model, "mock-echo");
     const review = await prisma.task.findFirst({ where: { projectId: project.id, title: { startsWith: "Human review (critical)" } } });
     assert.ok(review);

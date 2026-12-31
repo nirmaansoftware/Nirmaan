@@ -46,18 +46,18 @@ test("estimateComplexity nets up/down signals against each other rather than jus
 });
 
 test("adjustModelForComplexity steps up one tier", () => {
-  assert.equal(adjustModelForComplexity("claude-sonnet-5", 1), "claude-opus-5");
-  assert.equal(adjustModelForComplexity("claude-haiku-4-5-20251001", 1), "claude-sonnet-5");
+  assert.equal(adjustModelForComplexity("claude-sonnet-5-6", 1), "claude-opus-5-6");
+  assert.equal(adjustModelForComplexity("claude-haiku-5-5", 1), "claude-sonnet-5-6");
 });
 
 test("adjustModelForComplexity steps down one tier", () => {
-  assert.equal(adjustModelForComplexity("claude-sonnet-5", -1), "claude-haiku-4-5-20251001");
-  assert.equal(adjustModelForComplexity("claude-opus-5", -1), "claude-sonnet-5");
+  assert.equal(adjustModelForComplexity("claude-sonnet-5-6", -1), "claude-haiku-5-5");
+  assert.equal(adjustModelForComplexity("claude-opus-5-6", -1), "claude-sonnet-5-6");
 });
 
 test("adjustModelForComplexity clamps at the top and bottom tiers rather than erroring", () => {
-  assert.equal(adjustModelForComplexity("claude-opus-5", 1), "claude-opus-5");
-  assert.equal(adjustModelForComplexity("claude-haiku-4-5-20251001", -1), "claude-haiku-4-5-20251001");
+  assert.equal(adjustModelForComplexity("claude-opus-5-6", 1), "claude-opus-5-6");
+  assert.equal(adjustModelForComplexity("claude-haiku-5-5", -1), "claude-haiku-5-5");
 });
 
 test("adjustModelForComplexity leaves an unrecognized model completely unchanged", () => {
@@ -66,9 +66,9 @@ test("adjustModelForComplexity leaves an unrecognized model completely unchanged
 });
 
 test("adjustModelForComplexity is a no-op for adjustment 0", () => {
-  assert.equal(adjustModelForComplexity("claude-sonnet-5", 0), "claude-sonnet-5");
+  assert.equal(adjustModelForComplexity("claude-sonnet-5-6", 0), "claude-sonnet-5-6");
 });
 
 test("MODEL_TIERS is ordered cheapest to most capable", () => {
-  assert.deepEqual(MODEL_TIERS, ["claude-haiku-4-5-20251001", "claude-sonnet-5", "claude-opus-5"]);
+  assert.deepEqual(MODEL_TIERS, ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"]);
 });
