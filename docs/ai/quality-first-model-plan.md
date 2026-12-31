@@ -1,8 +1,11 @@
 # Quality-first model plan · IMPLEMENTED, steps 1 to 5 (2026-12-20)
 
-> Updated 2026-12-31: the Claude versions below match Claude Code's live use
-> (Opus 5.6, Sonnet 5.6), and Ollama is no longer installed on the founder's Mac.
-> The fit-check results keep the versions they were run on.
+> Updated 2026-12-31: the Claude versions below are the ones Claude Code ran in
+> the last week (Opus 5.6, Sonnet 5.6), and Ollama is no longer installed on the
+> founder's Mac. Evidence: [2026-12-31-model-status-check.md](2026-12-31-model-status-check.md).
+> The OS router (`os/src/lib/ai/router.ts`) pins different IDs (claude-sonnet-5,
+> claude-opus-5, claude-haiku-4-5-20251001, fallback claude-sonnet-5-5); that is
+> not changed here. The fit-check results keep the versions they were run on.
 
 Goal: the best code and answers Nirmaan can get, while running out of plan
 limits rarely. Quality is the constraint, budget is the thing we optimise.
@@ -47,7 +50,7 @@ benchmarks (December 2026), so moving work between them costs no quality.
 
 | Work | Primary | Second opinion / fallback | Why |
 |---|---|---|---|
-| Orchestration, planning, architecture | Claude Fable 5.2 or Opus 5.6 | GPT-6.3 Astra (Codex) reviews the plan | top of agentic benchmarks; mistakes here are the most expensive |
+| Orchestration, planning, architecture | Claude Opus 5.6 (Fable 5.2 if access is confirmed) | GPT-6.3 Astra (Codex) reviews the plan | top of agentic benchmarks; mistakes here are the most expensive |
 | Writing and changing code | Claude Sonnet 5.6, Opus for hard parts | GPT-6.3 Astra when Claude is at its limit | quality held by tests, not by always using the largest model |
 | Code review (author pre-check) | GPT-6.3 Astra via Codex | Claude | independent vendor, and it spends the Plus pool, not Claude's |
 | Exploration, search, summaries inside Claude Code | Sonnet or Haiku subagents | | reading files needs no top model |
@@ -55,7 +58,7 @@ benchmarks (December 2026), so moving work between them costs no quality.
 | Prospect fit check (public business facts only) | Groq gpt-oss-120b (founder's yes 2026-12-20, ZDR on) | Claude Sonnet | 45/45 on the [fit-check comparison](2026-12-20-fit-check-comparison.md), no false claims, 16× faster than Sonnet |
 | Lead triage (enquiries, contact details) | Claude Haiku or Sonnet | | private data: not covered by the Groq decision, untested |
 | Bulk first drafts of non-private text | best free model that passes its test | Claude edits the final | volume work off the plan |
-| Anything with client, prospect or personal data | Claude only | | privacy rule |
+| Anything with client, prospect or personal data | Claude only, except the prospect fit check above | | privacy rule |
 
 ## Claude Code habits that save limits without losing quality
 
@@ -105,7 +108,7 @@ repos), read by sessions started in `~/Nirmaan`.
 
 ## Is Claude the right orchestrator?
 
-Yes, today. Fable 5.2 leads SWE-bench Pro (93%) and the Artificial Analysis
+Yes, today. Fable 5.2 (access not confirmed for this account) leads SWE-bench Pro (93%) and the Artificial Analysis
 index, narrowly ahead of GPT-6.3 Astra. Claude Code cannot run on another
 vendor's model: Anthropic's gateway docs say it does not support routing
 Claude Code to non-Claude models, and subagents take Claude models only

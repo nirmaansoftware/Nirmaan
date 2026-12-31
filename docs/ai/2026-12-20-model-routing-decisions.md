@@ -16,7 +16,7 @@ sign-off. Any paid use still needs the founder.
    `openai` is refused, until `AGENCY_OS_ALLOW_PAID_MODELS=1`, which needs the
    founder's approval of the spend.
 4. No client, prospect or personal data goes to a cloud provider. INR and
-   client work stay on Claude. Ollama (on this machine) is the only choice
+   client work stay on Claude. Ollama (on this machine, removed 2026-12-31, see [model-routing.md](model-routing.md)) was the only choice
    for private text.
 5. Web research refuses these providers; unknown provider names throw.
 

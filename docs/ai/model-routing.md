@@ -80,7 +80,7 @@ owner's own ChatGPT and Codex use; keep it for work worth it. The plan's model l
 research refuses them; keep `research` on Claude.
 
 **Defaults stay on Claude** except `fit_check` (above). Move another task type only
-after trying the model on real work of that type:
+after trying the model on real work of that type. The examples below need Ollama installed, which the founder's Mac no longer has:
 
 ```sh
 cd os
@@ -91,6 +91,7 @@ npm run model:try -- openrouter nvidia/nemotron-3-ultra-550b-a55b:free "Draft a 
 Then, for example, in `os/.env.local`:
 
 ```sh
+# Only if Ollama is installed; otherwise leave these two lines out.
 AGENCY_OS_MODEL_CLASSIFICATION_PROVIDER=ollama
 AGENCY_OS_MODEL_CLASSIFICATION_ID=qwen3.5:4b
 ```
