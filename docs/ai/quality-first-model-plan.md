@@ -36,7 +36,7 @@ benchmarks (December 2026), so moving work between them costs no quality.
    vendor finds different mistakes. Use GPT as the second pair of eyes on
    Claude's work, and the reverse.
 4. **Private data never goes to free cloud tiers** (they may train on it).
-   Client, prospect and INR work stay on Claude or GPT on Plus (Ollama was removed from this Mac on 2026-12-31). One
+   Client, prospect and INR work stay on Claude (Ollama, the only other private option, was removed from this Mac on 2026-12-31). One
    exception, by the founder's yes of 2026-12-20: the prospect fit check
    (public business facts only) runs on Groq, with Zero Data Retention on
    ([model-routing.md](model-routing.md)). Anything else needs its own yes.
@@ -55,7 +55,7 @@ benchmarks (December 2026), so moving work between them costs no quality.
 | Prospect fit check (public business facts only) | Groq gpt-oss-120b (founder's yes 2026-12-20, ZDR on) | Claude Sonnet | 45/45 on the [fit-check comparison](2026-12-20-fit-check-comparison.md), no false claims, 16× faster than Sonnet |
 | Lead triage (enquiries, contact details) | Claude Haiku or Sonnet | | private data: not covered by the Groq decision, untested |
 | Bulk first drafts of non-private text | best free model that passes its test | Claude edits the final | volume work off the plan |
-| Anything with client, prospect or personal data | Claude or GPT on Plus | | privacy rule |
+| Anything with client, prospect or personal data | Claude only | | privacy rule |
 
 ## Claude Code habits that save limits without losing quality
 
