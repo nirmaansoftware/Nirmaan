@@ -56,7 +56,7 @@ up; keep it off.
 **Privacy.** Free cloud tiers (Gemini's for certain) may use prompts to improve their
 models. Route only work with no client, prospect or personal data to them. INR and
 client work stay on Claude. Ollama is no longer installed on the founder's Mac (removed
-2026-12-31), so private text stays on Claude only, as the routing decision of 2026-12-20 requires.
+2026-12-31). The routing decision of 2026-12-20 keeps client and INR work on Claude, and private text now has no other approved provider.
 
 **One exception, the founder's yes (2026-12-20): the prospect fit check goes to
 Groq.** It sends public business facts (name, area, rating, what our site check saw)
