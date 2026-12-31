@@ -65,3 +65,17 @@ test("TASK_TYPES lists every routed task type", () => {
   for (const t of TASK_TYPES) assert.ok(resolveModel(t));
   assert.ok(TASK_TYPES.includes("fit_check"));
 });
+
+test("every Claude default route pins the model it names", () => {
+  const expected: Record<string, string> = {
+    classification: "claude-haiku-5-5",
+    requirements: "claude-sonnet-5-6",
+    content: "claude-sonnet-5-6",
+    code: "claude-sonnet-5-6",
+    research: "claude-sonnet-5-6",
+    architecture: "claude-opus-5-6",
+  };
+  for (const [taskType, model] of Object.entries(expected)) {
+    assert.equal(resolveModel(taskType as Parameters<typeof resolveModel>[0]).model, model, taskType);
+  }
+});
