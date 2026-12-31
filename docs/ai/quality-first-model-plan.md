@@ -37,8 +37,9 @@ benchmarks (December 2026), so moving work between them costs no quality.
    more than an upgrade does, and cost no model calls. Keep them first.
 3. **Two vendors review better than one.** A second model from a different
    vendor finds different mistakes. Use GPT as the second pair of eyes on
-   Claude's work, and the reverse. Client, prospect, personal and INR work is
-   excluded (principle 4).
+   Claude's work, and the reverse. Real client, prospect, personal and INR data
+   stays out of GPT (principle 4); code and fixtures without it still get the
+   second check that AGENTS.md requires.
 4. **Private data never goes to free cloud tiers** (they may train on it).
    Client, prospect and INR work stay on Claude (Ollama, the only other private option, was removed from this Mac on 2026-12-31). One
    exception, by the founder's yes of 2026-12-20: the prospect fit check
@@ -51,9 +52,9 @@ benchmarks (December 2026), so moving work between them costs no quality.
 
 | Work | Primary | Second opinion / fallback | Why |
 |---|---|---|---|
-| Orchestration, planning, architecture | Claude Opus 5.6 (Fable 5.2 if access is confirmed) | GPT-6.3 Astra (Codex) reviews the plan, except client, prospect, personal and INR work | top of agentic benchmarks; mistakes here are the most expensive |
-| Writing and changing code | Claude Sonnet 5.6, Opus for hard parts | GPT-6.3 Astra when Claude is at its limit, except client, prospect, personal and INR work | quality held by tests, not by always using the largest model |
-| Code review (author pre-check) | GPT-6.3 Astra via Codex, except client, prospect, personal and INR work | Claude | independent vendor, and it spends the Plus pool, not Claude's |
+| Orchestration, planning, architecture | Claude Opus 5.6 (Fable 5.2 if access is confirmed) | GPT-6.3 Astra (Codex) reviews the plan; no real client, prospect, personal or INR data sent | top of agentic benchmarks; mistakes here are the most expensive |
+| Writing and changing code | Claude Sonnet 5.6, Opus for hard parts | GPT-6.3 Astra when Claude is at its limit; no real client, prospect, personal or INR data sent | quality held by tests, not by always using the largest model |
+| Code review (author pre-check) | GPT-6.3 Astra via Codex; no real client, prospect, personal or INR data in the diff | Claude | independent vendor, and it spends the Plus pool, not Claude's |
 | Exploration, search, summaries inside Claude Code | Sonnet or Haiku subagents | | reading files needs no top model |
 | Client-facing writing (outreach, proposals) | Claude Sonnet 5.6 | | tone and the no-false-claims rules matter |
 | Prospect fit check (public business facts only) | Groq gpt-oss-120b (founder's yes 2026-12-20, ZDR on) | Claude Sonnet | 45/45 on the [fit-check comparison](2026-12-20-fit-check-comparison.md), no false claims, 16× faster than Sonnet |
@@ -79,7 +80,7 @@ All are official features (docs: code.claude.com/docs/en/costs, model-config, su
 
 ## When Claude's limit is hit
 
-1. Keep working in **Codex CLI on GPT-6.3 Astra** for coding that is not client, prospect, personal or INR work (same repo,
+1. Keep working in **Codex CLI on GPT-6.3 Astra** for coding, with no real client, prospect, personal or INR data (same repo,
    same tests, same PR rules). Quality is level; only the limit pool changes.
 2. The OS falls back per task type to the next model that passed its test,
    never to an untested one.
