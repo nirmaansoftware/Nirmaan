@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { resolveFallbacks, resolveModel, TASK_TYPES } from "./router";
 
 // Routing env vars on this machine must not change what these tests expect.
-const ROUTE_VARS = ["PROVIDER", "ID", "FALLBACK"].map((k) => `AGENCY_OS_MODEL_FIT_CHECK_${k}`);
+const ROUTE_VARS = TASK_TYPES.flatMap((t) => ["PROVIDER", "ID", "FALLBACK"].map((k) => `AGENCY_OS_MODEL_${t.toUpperCase()}_${k}`));
 let savedRouteVars: (string | undefined)[] = [];
 beforeEach(() => {
   savedRouteVars = ROUTE_VARS.map((k) => process.env[k]);
