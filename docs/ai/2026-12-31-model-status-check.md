@@ -1,9 +1,17 @@
 # Model status check, 2026-12-31
 
-Evidence for the statements about Claude versions and Ollama in
-[quality-first-model-plan.md](quality-first-model-plan.md) and
-[model-routing.md](model-routing.md). Commands were run on the founder's Mac on
-2026-12-31. No personal data is recorded here.
+A check of the Claude versions in use and of Ollama. Commands were run on the
+founder's Mac on 2026-12-31. No personal data is recorded here.
+
+Some statements in two other documents are now out of date. This record does not
+change them:
+
+- [quality-first-model-plan.md](quality-first-model-plan.md) names Opus 5.5 and
+  Sonnet 5.5 for Claude Code. The usage below shows 5.6 for both. The plan also
+  lists Ollama on this Mac as an available model, including for private data.
+  Ollama has been removed.
+- [model-routing.md](model-routing.md) says Ollama runs on this machine. It no
+  longer does.
 
 ## Claude versions in use
 
