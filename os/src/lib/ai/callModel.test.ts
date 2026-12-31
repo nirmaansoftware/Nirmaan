@@ -23,7 +23,7 @@ test("callModel records cache-read and cache-creation tokens in the AiUsage row"
     taskType: "requirements",
     systemPrompt: "s",
     userPrompt: "u",
-    provider: new MockProvider("ok", usage, "claude-sonnet-5"),
+    provider: new MockProvider("ok", usage, "claude-sonnet-5-6"),
   });
   try {
     const row = await prisma.aiUsage.findUniqueOrThrow({ where: { id: usageId } });
@@ -43,7 +43,7 @@ test("callModel stores null cache columns, not 0, when the provider reports no c
     taskType: "requirements",
     systemPrompt: "s",
     userPrompt: "u",
-    provider: new MockProvider("ok", { inputTokens: 10, outputTokens: 5 }, "claude-sonnet-5"),
+    provider: new MockProvider("ok", { inputTokens: 10, outputTokens: 5 }, "claude-sonnet-5-6"),
   });
   try {
     const row = await prisma.aiUsage.findUniqueOrThrow({ where: { id: usageId } });
@@ -181,7 +181,7 @@ test("a failed validation keeps the spent tokens and does not store the reply te
         if (text.includes("Secret Clinic")) throw new Error(`bad JSON near "Secret Clinic"`);
       },
       providerFactory: (c) =>
-        c.provider === "groq" ? new MockProvider("Secret Clinic is great", { inputTokens: 100, outputTokens: 50 }, "claude-sonnet-5") : new MockProvider("{}"),
+        c.provider === "groq" ? new MockProvider("Secret Clinic is great", { inputTokens: 100, outputTokens: 50 }, "claude-sonnet-5-6") : new MockProvider("{}"),
     });
     const failed = await prisma.aiUsage.findFirstOrThrow({ where: { task, success: false } });
     assert.equal(failed.inputTokens, 100);
