@@ -75,7 +75,7 @@ export interface ModelConfig {
 // through this file.
 const DEFAULT_ROUTES: Record<TaskType, ModelConfig> = {
   requirements: { provider: "claude-code-cli", model: "claude-sonnet-5-6", maxTokens: 4096 },
-  classification: { provider: "claude-code-cli", model: "claude-haiku-4-5-20251001", maxTokens: 1024 },
+  classification: { provider: "claude-code-cli", model: "claude-haiku-5-5", maxTokens: 1024 },
   content: { provider: "claude-code-cli", model: "claude-sonnet-5-6", maxTokens: 4096 },
   architecture: { provider: "claude-code-cli", model: "claude-opus-5-6", maxTokens: 8192 },
   code: { provider: "claude-code-cli", model: "claude-sonnet-5-6", maxTokens: 8192 },

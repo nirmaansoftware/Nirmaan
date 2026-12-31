@@ -249,8 +249,8 @@ test("dispatchTask downgrades the model when the task description reads as simpl
     const { provider, requestedModels } = capturingProvider(READY_RESPONSE);
     const result = await dispatchTask(task.id, { provider });
 
-    assert.equal(result.model, "claude-haiku-4-5-20251001");
-    assert.deepEqual(requestedModels, ["claude-haiku-4-5-20251001"]);
+    assert.equal(result.model, "claude-haiku-5-5");
+    assert.deepEqual(requestedModels, ["claude-haiku-5-5"]);
   } finally {
     await cleanupFixtureProject(project.id);
     fs.rmSync(tmpProjectsRoot, { recursive: true, force: true });
