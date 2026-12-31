@@ -34,7 +34,7 @@ override, `AGENCY_OS_MODEL_<TYPE>_PROVIDER` and `_ID`.
 | Provider | What it gives | Key in `os/.env.local` | Cost |
 |---|---|---|---|
 | `codex-cli` | GPT models (e.g. `gpt-6.3-astra`, `gpt-6-luna`) through the `codex` CLI signed in with ChatGPT | none (`codex login`; `CODEX_EXECPATH` to move it) | the ChatGPT plan, shared with personal use |
-| `ollama` | Open models on this machine (8 GB Mac: about 4B, e.g. `qwen3.5:4b`) | none (`OLLAMA_BASE_URL` to move it) | free, private |
+| `ollama` | Open models on this machine (8 GB Mac: about 4B, e.g. `qwen3.5:4b`). Not installed on the founder's Mac since 2026-12-31. | none (`OLLAMA_BASE_URL` to move it) | free, private |
 | `openrouter` | Hundreds of closed and open models; the free ones end in `:free` | `OPENROUTER_API_KEY` | free models only |
 | `groq` | Fast open models, e.g. `openai/gpt-oss-120b` (about 1,000 requests a day) | `GROQ_API_KEY` | free tier |
 | `gemini` | Google's Gemini Flash and Gemma models | `GEMINI_API_KEY` | free tier |
@@ -55,8 +55,8 @@ up; keep it off.
 
 **Privacy.** Free cloud tiers (Gemini's for certain) may use prompts to improve their
 models. Route only work with no client, prospect or personal data to them. INR and
-client work stay on Claude. Ollama runs on this machine, so it is the only free
-choice for private text.
+client work stay on Claude. Ollama is no longer installed on the founder's Mac (removed
+2026-12-31), so private text has no free choice: it stays on Claude or GPT on Plus.
 
 **One exception, the founder's yes (2026-12-20): the prospect fit check goes to
 Groq.** It sends public business facts (name, area, rating, what our site check saw)
@@ -95,7 +95,7 @@ AGENCY_OS_MODEL_CLASSIFICATION_PROVIDER=ollama
 AGENCY_OS_MODEL_CLASSIFICATION_ID=qwen3.5:4b
 ```
 
-Ollama setup: `brew install ollama`, `brew services start ollama`, then `ollama pull qwen3.5:4b`.
+Ollama setup, only if it is reinstalled: `brew install ollama`, `brew services start ollama`, then `ollama pull qwen3.5:4b`.
 
 **Thinking.** Ollama gets `reasoning_effort: none` by default: Qwen3.5 4B answered a
 one-word classification in 2 tokens (2 s) without thinking and 466 with it. Set
